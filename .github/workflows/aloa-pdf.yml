@@ -1,0 +1,238 @@
+# ALOA PDF : chaque jour, regarde si PdfCraft a sorti une version. Si oui, réapplique la marque ALOA
+# (outils/rebrand.py puis patches/*.patch), compile pour Windows, fabrique l'installeur, le signe
+# si un certificat est configuré, et le dépose en BROUILLON sur le serveur de licences. On le publie
+# ensuite depuis la console, après l'avoir essayé.
+#
+# Si les patchs ALOA ne s'appliquent plus sur la nouvelle version, rien n'est publié : une issue
+# « Mise à jour PdfCraft … à reprendre » est ouverte.
+#
+# Secrets du dépôt (Settings > Secrets and variables > Actions) :
+#   SUPABASE_URL          https://<projet>.supabase.co
+#   SUPABASE_SECRET_KEY   clé secrète (sb_secret_…) ou service_role du projet
+#   Facultatifs, pour signer : WINDOWS_CERTIFICATE + WINDOWS_CERTIFICATE_PASSWORD, ou les six AZURE_*
+#   (Azure Artifact Signing) : AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET,
+#   AZURE_SIGNING_ENDPOINT, AZURE_SIGNING_ACCOUNT, AZURE_CERT_PROFILE.
+
+name: ALOA PDF
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      pdfcraft:
+        description: "Version de PdfCraft (ex. v0.24.0) ; vide = la dernière"
+        required: false
+        default: ""
+      revision:
+        description: "Révision ALOA (4e nombre de la version) ; augmentez-la pour republier la même base"
+        required: false
+        default: "1"
+      forcer:
+        description: "Recompiler même si cette version existe déjà"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: aloa-pdf
+  cancel-in-progress: false
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      version: ${{ steps.v.outputs.version }}
+      a_faire: ${{ steps.v.outputs.a_faire }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEMANDE: ${{ inputs.pdfcraft }}
+          REVISION: ${{ inputs.revision || '1' }}
+          FORCER: ${{ inputs.forcer || false }}
+        run: |
+          set -euo pipefail
+          tag="${DEMANDE:-$(gh api repos/storytold/pdfcraft/releases/latest --jq .tag_name)}"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::tag PdfCraft inattendu : $tag"; exit 1; }
+          [[ "$REVISION" =~ ^[0-9]+$ ]] || { echo "::error::révision invalide : $REVISION"; exit 1; }
+          version="${tag#v}.${REVISION}"
+          a_faire=true
+          if git rev-parse -q --verify "refs/tags/aloa-v$version" >/dev/null && [ "$FORCER" != "true" ]; then a_faire=false; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "a_faire=$a_faire" >> "$GITHUB_OUTPUT"
+          echo "PdfCraft $tag -> ALOA PDF $version (à faire : $a_faire)" >> "$GITHUB_STEP_SUMMARY"
+
+  compiler:
+    needs: verifier
+    if: needs.verifier.outputs.a_faire == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 240
+    env:
+      TAG: ${{ needs.verifier.outputs.tag }}
+      ALOA_VERSION: ${{ needs.verifier.outputs.version }}
+      CARGO_TERM_COLOR: never
+    steps:
+      - name: Git sans conversion de fins de ligne
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+        with:
+          path: aloa
+
+      - name: Récupérer PdfCraft et réappliquer la marque ALOA
+        id: patchs
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=$(cat aloa/patches/BASE)
+          git clone -q --filter=blob:none https://github.com/storytold/pdfcraft src
+          cd src
+          git config user.name "ALOA build"; git config user.email "technique@aloa-informatique.com"
+          # La base des patchs, rebaptisée, sert de référence à la fusion à trois voies.
+          git checkout -q "$base"; python ../aloa/outils/rebrand.py textes .; git commit -qam "textes $base"
+          git checkout -q -b aloa "$TAG"; python ../aloa/outils/rebrand.py textes .; git commit -qam "textes $TAG" || true
+          git am -3 ../aloa/patches/*.patch
+          echo "Patchs ALOA appliqués sur $TAG" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Ouvrir une issue si les patchs ne s'appliquent plus
+        if: failure() && steps.patchs.conclusion == 'failure'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create -R "$GITHUB_REPOSITORY" \
+            --title "Mise à jour PdfCraft $TAG à reprendre" \
+            --body "Les patchs ALOA ne s'appliquent pas automatiquement sur PdfCraft $TAG (voir $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). Rien n'a été publié : les clients restent sur leur version. Il faut adapter les patchs (outils/regenerer-patchs.sh), puis relancer le workflow."
+
+      - name: Traductions (craft-i18n) et polices (craft-fonts)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone -q https://github.com/storytold/craft-i18n i18n
+          git -C i18n checkout -q "$(cat src/craft-i18n.rev)"
+          python aloa/outils/rebrand.py langues i18n
+          ref=$(grep -oP 'craft-fonts-ref:\s*\K[0-9a-f]{40}' src/.github/workflows/release.yml || true)
+          git clone -q https://github.com/storytold/craft-fonts fonts
+          [ -n "$ref" ] && git -C fonts checkout -q "$ref"
+          echo "craft-fonts : ${ref:-main}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Rust
+        shell: bash
+        run: |
+          cd src
+          rustup show active-toolchain || rustup toolchain install stable --profile minimal
+          rustc --version
+
+      - name: Compiler
+        shell: bash
+        env:
+          CRAFT_I18N_DIR: ${{ github.workspace }}/i18n
+          CRAFT_I18N_REQUIRED: "1"
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/fonts
+          CRAFT_FONTS_REQUIRED: "1"
+          PDFCRAFT_REQUIRE_WINRES: "1"
+        run: |
+          cd src
+          cargo build --release --locked -p pdfcraft -p pdfcraft-cli
+          cargo test --release --locked -p aloa-licence
+
+      - name: Modèles OCR
+        shell: bash
+        run: |
+          cd src
+          cargo xtask models "$GITHUB_WORKSPACE/models"
+
+      - name: Rassembler les fichiers
+        shell: bash
+        run: python aloa/outils/preparer.py src src/target/release models fonts stage
+
+      - name: Préparer la signature
+        uses: storytold/craft-common-actions/actions/setup-windows-signing@main
+        with:
+          product-name: ALOA PDF
+          product-url: https://aloa-informatique.com/
+
+      - name: Signer les programmes
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
+        run: '& $env:CRAFT_SIGN_SCRIPT stage/aloa-pdf.exe stage/aloa-pdf-cli.exe'
+
+      - name: Installeur
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) { choco install nsis -y --no-progress | Out-Null; $env:PATH += ';C:\Program Files (x86)\NSIS' }
+          $sortie = "$env:GITHUB_WORKSPACE\ALOA-PDF-$env:ALOA_VERSION.exe"
+          Push-Location src
+          makensis -V2 "-DVERSION=$env:ALOA_VERSION" "-DSTAGE=$env:GITHUB_WORKSPACE\stage" "-DSORTIE=$sortie" aloa/installeur.nsi
+          Pop-Location
+          "SORTIE=$sortie" >> $env:GITHUB_ENV
+
+      - name: Signer l'installeur
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
+        run: '& $env:CRAFT_SIGN_SCRIPT $env:SORTIE'
+
+      - name: Garder l'installeur dans le run
+        uses: actions/upload-artifact@v4
+        with:
+          name: ALOA-PDF-${{ env.ALOA_VERSION }}
+          path: ${{ env.SORTIE }}
+          retention-days: 30
+
+      - name: Déposer en brouillon sur le serveur de licences
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          CLE: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_URL" ] || [ -z "$CLE" ]; then
+            echo "::error::Secrets SUPABASE_URL et SUPABASE_SECRET_KEY absents : l'installeur est seulement dans les artefacts du run."
+            exit 1
+          fi
+          fichier="ALOA-PDF-$ALOA_VERSION.exe"
+          sha=$(sha256sum "$SORTIE" | cut -d' ' -f1)
+          taille=$(stat -c %s "$SORTIE")
+          entetes=(-H "apikey: $CLE")
+          case "$CLE" in eyJ*) entetes+=(-H "Authorization: Bearer $CLE");; esac
+          curl -fsS -X POST "$SUPABASE_URL/storage/v1/object/versions/$fichier" "${entetes[@]}" \
+            -H "x-upsert: true" -H "Content-Type: application/vnd.microsoft.portable-executable" --data-binary @"$SORTIE" >/dev/null
+          notes="Basée sur PdfCraft $TAG"
+          curl -fsS -X POST "$SUPABASE_URL/rest/v1/rpc/aloa_nouvelle_version" "${entetes[@]}" -H "Content-Type: application/json" \
+            -d "$(jq -n --arg v "$ALOA_VERSION" --arg f "$fichier" --arg s "$sha" --argjson t "$taille" --arg b "$TAG" --arg n "$notes" \
+              '{p_version:$v,p_fichier:$f,p_sha256:$s,p_taille:$t,p_base:$b,p_notes:$n}')" >/dev/null
+          echo "ALOA PDF $ALOA_VERSION déposée en brouillon ($((taille/1048576)) Mo). Publiez-la depuis la console." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Marquer la version comme faite
+        shell: bash
+        run: |
+          cd aloa
+          git config user.name "ALOA build"; git config user.email "technique@aloa-informatique.com"
+          git tag -f "aloa-v$ALOA_VERSION" -m "ALOA PDF $ALOA_VERSION (PdfCraft $TAG)"
+          git push -f origin "aloa-v$ALOA_VERSION"

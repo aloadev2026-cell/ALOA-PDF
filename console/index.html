@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console licences ALOA PDF</title>
+<meta name="claude:search" content="Console d'administration des licences d'un logiciel PDF : liste des clients, génération de clés de licence, prolongation d'un mois, suspension, libération des postes, publication des mises à jour et journal d'activité. Tableau de bord avec chiffres clés et tableaux, aux couleurs violet et bleu marine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--fond:light-dark(#f4f1fb,#171a22);--ink:light-dark(#101423,#eef0f6);--doux:light-dark(#5b6075,#a3a8b8);--bord:light-dark(#dcd6ea,#2b3040);--navy:#002C77;--violet:#9E45FB;--violet-t:light-dark(#7a26d9,#c391ff);--ok:light-dark(#0a7a45,#45d48a);--alerte:light-dark(#b45309,#f5a524);--rouge:light-dark(#c0262d,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--doux)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff;padding:18px clamp(16px,4vw,40px) 0}
+.haut{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1240px;margin:auto}
+.haut svg{height:44px;width:auto}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0;font-weight:800;flex:1}
+.etat{font-size:14px;opacity:.85}
+.bouton{background:var(--violet);color:#fff;border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:600;cursor:pointer}
+.bouton.leger{background:transparent;border:1.5px solid currentColor;color:inherit}
+.bouton.mini{min-height:36px;padding:6px 12px;font-size:14px;border-radius:8px}
+.bouton.danger{background:var(--rouge)}
+.bouton:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;max-width:1240px;margin:22px auto 0}
+.chiffre{padding:14px 4px 18px}
+.chiffre b{display:block;font-size:clamp(30px,5vw,46px);line-height:1;font-weight:800}
+.chiffre span{font-size:14px;opacity:.85}
+.chiffre.accent b{color:#d6b3ff}
+nav{display:flex;gap:4px;max-width:1240px;margin:8px auto 0;overflow-x:auto}
+nav button{background:none;border:0;color:#fff;opacity:.75;padding:12px 16px;min-height:44px;border-bottom:4px solid transparent;font-weight:600;cursor:pointer;flex:none}
+nav button[aria-selected=true]{opacity:1;border-color:var(--violet)}
+</style>
+<header>
+  <div class="haut">
+    <svg viewBox="0 0 120 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#9E45FB"/><path d="M20 7 9 33h6l2.5-6.5h5L25 33h6Zm-1 13 1-3 1 3Z" fill="#fff"/><text x="46" y="27" fill="#fff" font-family="Figtree,sans-serif" font-weight="800" font-size="22">aloa</text></svg>
+    <h1>Licences ALOA PDF</h1>
+    <span class="etat" id="etat" role="status" aria-live="polite">Connexion…</span>
+    <button class="bouton leger mini" id="rafraichir" type="button">Actualiser</button>
+  </div>
+  <div class="chiffres" id="chiffres"></div>
+  <nav role="tablist" id="onglets"></nav>
+</header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:24px clamp(16px,4vw,40px) 60px}
+h2{font-size:24px;margin:0 0 14px;font-weight:800}
+.barre{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.barre input[type=search]{flex:1;min-width:200px}
+input,select,textarea{background:var(--bg);border:1.5px solid var(--bord);border-radius:8px;padding:9px 12px;min-height:44px;font-size:16px}
+textarea{min-height:80px;width:100%}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--doux);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--bord)}
+td{padding:10px;border-bottom:1px solid var(--bord);vertical-align:top}
+tr.ouvert td{background:var(--fond)}
+.cle{font-family:ui-monospace,Consolas,monospace;font-size:14px;white-space:nowrap}
+.pastille{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;border:1.5px solid currentColor}
+.p-ok{color:var(--ok)}.p-alerte{color:var(--alerte)}.p-rouge{color:var(--rouge)}.p-doux{color:var(--doux)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.doux{color:var(--doux);font-size:14px}
+.detail{padding:6px 0 4px}
+.detail h3{font-size:15px;margin:4px 0 8px}
+.vide{padding:30px;text-align:center;color:var(--doux);background:var(--fond);border-radius:12px}
+form.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;max-width:900px}
+form.grille label{display:grid;gap:4px;font-weight:600;font-size:14px}
+form.grille .large{grid-column:1/-1}
+.carte{background:var(--fond);border-radius:14px;padding:22px;margin:18px 0;max-width:900px}
+.grande-cle{font:800 clamp(20px,4vw,30px)/1.2 ui-monospace,Consolas,monospace;color:var(--violet-t);letter-spacing:.02em;overflow-wrap:anywhere}
+.avis{border-left:4px solid var(--rouge);padding:10px 14px;background:var(--fond);border-radius:6px;margin:0 0 16px}
+dialog{border:0;border-radius:14px;padding:22px;max-width:min(520px,92vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+</style>
+<main>
+  <div id="avis" class="avis" hidden role="alert"></div>
+
+  <section id="v-licences" role="tabpanel">
+    <div class="barre">
+      <input type="search" id="filtre" placeholder="Rechercher un client, une clé, un poste…" aria-label="Rechercher">
+      <select id="filtre-statut" aria-label="Filtrer par statut">
+        <option value="">Toutes les licences</option>
+        <option value="active">Actives</option>
+        <option value="bientot">Expirent sous 7 jours</option>
+        <option value="expiree">Expirées</option>
+        <option value="suspendue">Suspendues</option>
+        <option value="revoquee">Résiliées</option>
+      </select>
+      <button class="bouton" type="button" data-aller="nouvelle">Nouvelle licence</button>
+    </div>
+    <div class="scroll"><table class="stack" id="t-licences">
+      <thead><tr><th>Client</th><th>Clé</th><th>Postes</th><th>Fin</th><th>Statut</th><th>Dernière activité</th><th>Actions</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section id="v-nouvelle" role="tabpanel" hidden>
+    <h2>Nouvelle licence</h2>
+    <form class="grille" id="f-licence">
+      <label class="large">Client
+        <select id="nl-client" required></select>
+      </label>
+      <label>Nouveau client (si absent de la liste)
+        <input id="nl-nom" placeholder="Raison sociale">
+      </label>
+      <label>E-mail du client
+        <input id="nl-email" type="email" placeholder="contact@client.fr">
+      </label>
+      <label>Nombre de postes
+        <input id="nl-postes" type="number" min="1" max="500" value="1" required>
+      </label>
+      <label>Durée avant renouvellement
+        <select id="nl-mois"><option value="1">1 mois</option><option value="3">3 mois</option><option value="6">6 mois</option><option value="12">12 mois</option></select>
+      </label>
+      <label>Prix mensuel par poste (€ HT)
+        <input id="nl-prix" type="number" min="0" step="0.5" value="5">
+      </label>
+      <label class="large">Note interne
+        <input id="nl-note" placeholder="Ex. : devis D-2027-014, contact Mme Martin">
+      </label>
+      <div class="large"><button class="bouton" type="submit" id="nl-creer">Générer la licence</button></div>
+    </form>
+    <div class="carte" id="nl-resultat" hidden></div>
+  </section>
+
+  <section id="v-clients" role="tabpanel" hidden>
+    <h2>Clients</h2>
+    <div class="scroll"><table class="stack" id="t-clients">
+      <thead><tr><th>Client</th><th>Contact</th><th>Licences</th><th>Postes actifs</th><th>Mensuel</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section id="v-versions" role="tabpanel" hidden>
+    <h2>Mises à jour</h2>
+    <p class="doux">Chaque nouvelle version de PdfCraft est recompilée automatiquement sous la marque ALOA et arrive ici en brouillon. Testez-la, puis publiez-la : les postes sous licence l'installent d'eux-mêmes.</p>
+    <div class="scroll"><table class="stack" id="t-versions">
+      <thead><tr><th>Version</th><th>Base PdfCraft</th><th>Créée le</th><th>Taille</th><th>Postes à jour</th><th>État</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section id="v-journal" role="tabpanel" hidden>
+    <h2>Journal</h2>
+    <div class="scroll"><table class="stack" id="t-journal">
+      <thead><tr><th>Date</th><th>Client</th><th>Poste</th><th>Événement</th><th>Détail</th><th>Version</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+</main>
+
+<dialog id="d-client">
+  <form method="dialog" id="f-client" class="grille" style="grid-template-columns:1fr">
+    <h2 style="margin:0">Client</h2>
+    <label>Raison sociale <input id="c-nom" required></label>
+    <label>Contact <input id="c-contact"></label>
+    <label>E-mail <input id="c-email" type="email"></label>
+    <label>Téléphone <input id="c-tel"></label>
+    <label>Notes <textarea id="c-notes"></textarea></label>
+    <div class="actions"><button class="bouton" type="submit" value="ok">Enregistrer</button><button class="bouton leger" type="button" id="c-annuler">Annuler</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-confirmer">
+  <p id="dc-texte" style="margin-top:0"></p>
+  <div class="actions"><button class="bouton danger" type="button" id="dc-oui">Confirmer</button><button class="bouton leger" type="button" id="dc-non">Annuler</button></div>
+</dialog>
+
+<script>
+{
+const SERVEUR = 'ALOA INFORMATIQUE PDF';
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const euros = n => (Math.round(n * 100) / 100).toLocaleString('fr-FR', {style: 'currency', currency: 'EUR'});
+const date = d => d ? new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('fr-FR') : '—';
+const dateHeure = d => d ? new Date(d).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'}) : '—';
+const ilya = d => {
+  if (!d) return 'jamais';
+  const m = (Date.now() - new Date(d)) / 60000;
+  if (m < 60) return 'il y a ' + Math.max(1, Math.round(m)) + ' min';
+  if (m < 1440) return 'il y a ' + Math.round(m / 60) + ' h';
+  return 'il y a ' + Math.round(m / 1440) + ' j';
+};
+let mcp = null, E = null, ouverte = null;
+
+const ONGLETS = [['licences', 'Licences'], ['nouvelle', 'Nouvelle licence'], ['clients', 'Clients'], ['versions', 'Mises à jour'], ['journal', 'Journal']];
+$('#onglets').innerHTML = ONGLETS.map(([id, t]) => `<button role="tab" id="o-${id}" aria-controls="v-${id}" data-aller="${id}">${t}</button>`).join('');
+function aller(id) {
+  if (!ONGLETS.some(o => o[0] === id)) id = 'licences';
+  for (const [o] of ONGLETS) {
+    $('#v-' + o).hidden = o !== id;
+    $('#o-' + o).setAttribute('aria-selected', o === id);
+  }
+  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-aller]'); if (b) aller(b.dataset.aller); });
+addEventListener('hashchange', () => aller(location.hash.slice(1)));
+aller(location.hash.slice(1));
+
+function explication(e) {
+  const c = e && e.code;
+  if (c === 'needs_reauth') return 'La connexion au connecteur « ' + SERVEUR + ' » a expiré : reconnectez-le dans les réglages de Claude (Connecteurs), puis cliquez sur Actualiser.';
+  if (c === 'server_not_connected' || c === 'selection_required') return 'Le connecteur « ' + SERVEUR + ' » n\'est pas connecté à votre compte Claude. Ajoutez-le dans les réglages de Claude (Connecteurs), puis cliquez sur Actualiser.';
+  if (c === 'blocked_by_policy' || c === 'denied') return 'L\'accès au connecteur « ' + SERVEUR + ' » a été refusé pour cette page.';
+  if (e && e.retryable) return 'Le serveur de licences ne répond pas pour le moment. Réessayez dans un instant avec Actualiser.';
+  return 'Impossible de joindre le serveur de licences : ' + ((e && e.message) || e);
+}
+function avis(t) { const a = $('#avis'); a.hidden = !t; a.textContent = t || ''; }
+function statut(t) { $('#etat').textContent = t; }
+
+function lignes(res) {
+  let t = res && res.payload;
+  if (t && typeof t === 'object' && 'result' in t) t = t.result;
+  if (typeof t !== 'string') {
+    const c = (res && res.content || []).find(x => x.type === 'text');
+    t = c ? c.text : '';
+    try { const o = JSON.parse(t); if (o && o.result) t = o.result; } catch {}
+  }
+  const m = t.match(/<untrusted-data-[^>]+>\s*([\s\S]*?)\s*<\/untrusted-data/);
+  return JSON.parse(m ? m[1] : t);
+}
+
+async function sql(action) {
+  if (!mcp) throw new Error('connecteur indisponible');
+  const q = JSON.stringify(action).replace(/'/g, "''");
+  const res = await mcp.callTool(SERVEUR, 'execute_sql', {query: `select aloa.console('${q}'::jsonb) as r`});
+  return lignes(res)[0].r;
+}
+
+async function charger() {
+  statut('Chargement…');
+  try {
+    E = await sql({action: 'etat'});
+    avis('');
+    rendre();
+    statut('À jour à ' + new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'}));
+  } catch (e) {
+    statut('Hors ligne');
+    avis(explication(e));
+  }
+}
+
+async function agir(action, ok) {
+  try {
+    statut('Enregistrement…');
+    const r = await sql(action);
+    await charger();
+    if (ok) ok(r);
+    return r;
+  } catch (e) {
+    statut('Erreur');
+    avis(e && e.code === 'tool_error' ? 'Action refusée par le serveur : ' + (e.message || '') : explication(e));
+  }
+}
+
+function confirmer(texte) {
+  return new Promise(res => {
+    const d = $('#d-confirmer');
+    $('#dc-texte').textContent = texte;
+    const fin = v => { d.close(); $('#dc-oui').onclick = $('#dc-non').onclick = null; res(v); };
+    $('#dc-oui').onclick = () => fin(true);
+    $('#dc-non').onclick = () => fin(false);
+    d.showModal();
+  });
+}
+
+const jours = l => Math.round((new Date(l.expire_le + 'T23:59:59') - new Date()) / 864e5);
+function etatLicence(l) {
+  if (l.statut === 'revoquee') return ['Résiliée', 'p-doux', 'revoquee'];
+  if (l.statut === 'suspendue') return ['Suspendue', 'p-alerte', 'suspendue'];
+  const j = jours(l);
+  if (j < 0) return ['Expirée', 'p-rouge', 'expiree'];
+  if (j <= 7) return ['Expire sous ' + Math.max(j, 0) + ' j', 'p-alerte', 'bientot'];
+  return ['Active', 'p-ok', 'active'];
+}
+
+function rendre() {
+  const clients = new Map(E.clients.map(c => [c.id, c]));
+  const actives = E.licences.filter(l => ['active', 'bientot'].includes(etatLicence(l)[2]));
+  const postes = actives.reduce((n, l) => n + l.postes_actifs, 0);
+  const mensuel = actives.reduce((n, l) => n + Number(l.prix_mensuel) * l.postes, 0);
+  const bientot = E.licences.filter(l => etatLicence(l)[2] === 'bientot').length;
+  $('#chiffres').innerHTML = [
+    [actives.length, 'licences actives'], [postes, 'postes activés'], [euros(mensuel), 'facturable par mois HT', 'accent'], [bientot, 'à renouveler sous 7 jours'],
+  ].map(([n, t, c]) => `<div class="chiffre ${c || ''}"><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join('');
+
+  // Licences
+  const f = $('#filtre').value.trim().toLowerCase(), fs = $('#filtre-statut').value;
+  const liste = E.licences.filter(l => {
+    const c = clients.get(l.client_id);
+    const postesL = E.postes.filter(p => p.licence_id === l.id).map(p => p.nom).join(' ');
+    const ok = !f || [c && c.nom, l.cle, l.note, postesL].join(' ').toLowerCase().includes(f);
+    const e = etatLicence(l)[2];
+    return ok && (!fs || e === fs || (fs === 'active' && e === 'bientot'));
+  });
+  $('#t-licences tbody').innerHTML = liste.length ? liste.map(l => {
+    const c = clients.get(l.client_id) || {nom: '?'};
+    const [txt, cls, e] = etatLicence(l);
+    const detail = ouverte === l.id ? `<tr class="ouvert"><td colspan="7">${detailLicence(l)}</td></tr>` : '';
+    return `<tr class="${ouverte === l.id ? 'ouvert' : ''}">
+      <td><b>${esc(c.nom)}</b>${l.note ? `<div class="doux">${esc(l.note)}</div>` : ''}</td>
+      <td><span class="cle">${esc(l.cle)}</span></td>
+      <td>${l.postes_actifs} / ${l.postes}</td>
+      <td>${date(l.expire_le)}</td>
+      <td><span class="pastille ${cls}">${txt}</span></td>
+      <td>${ilya(l.vu_le)}</td>
+      <td><div class="actions">
+        <button class="bouton mini" data-act="prolonger" data-id="${l.id}" ${e === 'revoquee' ? 'disabled' : ''}>+1 mois</button>
+        <button class="bouton leger mini" data-act="copier" data-cle="${esc(l.cle)}">Copier la clé</button>
+        <button class="bouton leger mini" data-act="ouvrir" data-id="${l.id}" aria-expanded="${ouverte === l.id}">${ouverte === l.id ? 'Fermer' : 'Détails'}</button>
+      </div></td></tr>${detail}`;
+  }).join('') : `<tr><td colspan="7"><div class="vide">${E.licences.length ? 'Aucune licence ne correspond.' : 'Aucune licence pour l\'instant. Créez-en une dans « Nouvelle licence ».'}</div></td></tr>`;
+
+  // Nouvelle licence : liste des clients
+  const choix = $('#nl-client'), garde = choix.value;
+  choix.innerHTML = '<option value="">— Nouveau client (saisir le nom) —</option>' + E.clients.map(c => `<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join('');
+  choix.value = garde;
+
+  // Clients
+  $('#t-clients tbody').innerHTML = E.clients.length ? E.clients.map(c => {
+    const ls = E.licences.filter(l => l.client_id === c.id);
+    const act = ls.filter(l => ['active', 'bientot'].includes(etatLicence(l)[2]));
+    return `<tr><td><b>${esc(c.nom)}</b>${c.notes ? `<div class="doux">${esc(c.notes)}</div>` : ''}</td>
+      <td>${esc(c.contact || '')}${c.email ? `<div class="doux">${esc(c.email)}</div>` : ''}${c.telephone ? `<div class="doux">${esc(c.telephone)}</div>` : ''}</td>
+      <td>${act.length} active(s) / ${ls.length}</td>
+      <td>${act.reduce((n, l) => n + l.postes_actifs, 0)}</td>
+      <td>${euros(act.reduce((n, l) => n + Number(l.prix_mensuel) * l.postes, 0))}</td>
+      <td><button class="bouton leger mini" data-act="client" data-id="${c.id}">Modifier</button></td></tr>`;
+  }).join('') : '<tr><td colspan="6"><div class="vide">Aucun client.</div></td></tr>';
+
+  // Versions
+  const postesActifs = E.postes.filter(p => !p.libere_le);
+  $('#t-versions tbody').innerHTML = E.versions.length ? E.versions.map(v => `<tr>
+      <td><b>${esc(v.version)}</b>${v.notes ? `<div class="doux">${esc(v.notes)}</div>` : ''}</td>
+      <td>${esc(v.base_pdfcraft || '—')}</td>
+      <td>${date(v.creee_le)}</td>
+      <td>${v.taille ? Math.round(v.taille / 1048576) + ' Mo' : '—'}</td>
+      <td>${postesActifs.filter(p => p.version === v.version).length} / ${postesActifs.length}</td>
+      <td>${v.publiee ? `<span class="pastille p-ok">Publiée le ${date(v.publiee_le)}</span>` : '<span class="pastille p-alerte">Brouillon</span>'}</td>
+      <td><button class="bouton ${v.publiee ? 'leger ' : ''}mini" data-act="publier" data-version="${esc(v.version)}" data-publiee="${!v.publiee}">${v.publiee ? 'Retirer' : 'Publier'}</button></td></tr>`).join('')
+    : '<tr><td colspan="7"><div class="vide">Aucune version pour l\'instant : la compilation automatique les déposera ici.</div></td></tr>';
+
+  // Journal
+  const licences = new Map(E.licences.map(l => [l.id, l]));
+  const NOMS = {activation: 'Activation', reactivation: 'Réactivation', controle: 'Contrôle', refus: 'Refus', creation: 'Création', prolongation: 'Prolongation', modification: 'Modification', liberation: 'Poste libéré'};
+  $('#t-journal tbody').innerHTML = E.journal.length ? E.journal.map(j => {
+    const l = licences.get(j.licence_id), c = l && clients.get(l.client_id);
+    return `<tr><td>${dateHeure(j.le)}</td><td>${esc(c ? c.nom : '—')}</td><td>${esc(j.poste || '')}</td>
+      <td><span class="pastille ${j.evenement === 'refus' ? 'p-rouge' : 'p-doux'}">${esc(NOMS[j.evenement] || j.evenement)}</span></td>
+      <td class="doux">${esc(j.evenement === 'modification' ? '' : j.detail || '')}</td><td>${esc(j.version || '')}</td></tr>`;
+  }).join('') : '<tr><td colspan="6"><div class="vide">Rien pour l\'instant.</div></td></tr>';
+}
+
+function detailLicence(l) {
+  const ps = E.postes.filter(p => p.licence_id === l.id).sort((a, b) => (a.libere_le ? 1 : 0) - (b.libere_le ? 1 : 0));
+  const [, , e] = etatLicence(l);
+  return `<div class="detail">
+    <h3>Postes</h3>
+    ${ps.length ? `<table><thead><tr><th>Poste</th><th>Version</th><th>Activé le</th><th>Vu</th><th></th></tr></thead><tbody>${ps.map(p => `<tr>
+      <td>${esc(p.nom || 'Poste')}<div class="doux">${esc(p.systeme || '')}${p.ip ? ' · ' + esc(p.ip) : ''}</div></td>
+      <td>${esc(p.version || '—')}</td><td>${date(p.active_le)}</td>
+      <td>${p.libere_le ? 'libéré le ' + date(p.libere_le) : ilya(p.vu_le)}</td>
+      <td>${p.libere_le ? '' : `<button class="bouton leger mini" data-act="liberer" data-id="${p.id}" data-nom="${esc(p.nom || 'ce poste')}">Libérer</button>`}</td></tr>`).join('')}</tbody></table>`
+      : '<p class="doux">Aucun poste activé avec cette clé.</p>'}
+    <h3 style="margin-top:16px">Licence</h3>
+    <div class="actions">
+      <label class="doux">Postes <input type="number" min="1" max="500" value="${l.postes}" id="ml-postes-${l.id}" style="width:90px"></label>
+      <label class="doux">Fin <input type="date" value="${esc(l.expire_le)}" id="ml-fin-${l.id}"></label>
+      <label class="doux">€/poste/mois <input type="number" min="0" step="0.5" value="${esc(l.prix_mensuel)}" id="ml-prix-${l.id}" style="width:90px"></label>
+      <button class="bouton mini" data-act="modifier" data-id="${l.id}">Enregistrer</button>
+    </div>
+    <div class="actions" style="margin-top:12px">
+      ${e === 'suspendue' ? `<button class="bouton leger mini" data-act="statut" data-id="${l.id}" data-statut="active">Réactiver</button>`
+        : e === 'revoquee' ? `<button class="bouton leger mini" data-act="statut" data-id="${l.id}" data-statut="active">Rétablir</button>`
+        : `<button class="bouton leger mini" data-act="statut" data-id="${l.id}" data-statut="suspendue">Suspendre</button>`}
+      ${e !== 'revoquee' ? `<button class="bouton danger mini" data-act="statut" data-id="${l.id}" data-statut="revoquee">Résilier</button>` : ''}
+    </div>
+    <p class="doux">Une licence suspendue, résiliée ou expirée bloque ses postes au prochain contrôle (au plus tard 12 h si le poste est en ligne, 7 jours s'il est hors ligne).</p>
+  </div>`;
+}
+
+async function copier(texte, bouton) {
+  try { await navigator.clipboard.writeText(texte); const t = bouton.textContent; bouton.textContent = 'Copié'; setTimeout(() => bouton.textContent = t, 1500); }
+  catch { avis('Copie refusée par le navigateur : sélectionnez la clé à la main.'); }
+}
+
+let clientEdite = null;
+function ouvrirClient(c) {
+  clientEdite = c;
+  $('#c-nom').value = c ? c.nom : ''; $('#c-contact').value = c ? c.contact || '' : ''; $('#c-email').value = c ? c.email || '' : '';
+  $('#c-tel').value = c ? c.telephone || '' : ''; $('#c-notes').value = c ? c.notes || '' : '';
+  $('#d-client').showModal();
+}
+$('#c-annuler').onclick = () => $('#d-client').close();
+$('#f-client').addEventListener('submit', e => {
+  e.preventDefault();
+  const a = {action: 'client', nom: $('#c-nom').value.trim(), contact: $('#c-contact').value.trim(), email: $('#c-email').value.trim(), telephone: $('#c-tel').value.trim(), notes: $('#c-notes').value.trim()};
+  if (!a.nom) return;
+  if (clientEdite) a.id = clientEdite.id;
+  $('#d-client').close();
+  agir(a);
+});
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act;
+  if (act === 'copier') return copier(b.dataset.cle, b);
+  if (act === 'ouvrir') { ouverte = ouverte === id ? null : id; return rendre(); }
+  if (act === 'prolonger') return agir({action: 'prolonger', id, mois: 1});
+  if (act === 'client') return ouvrirClient(E.clients.find(c => c.id === id));
+  if (act === 'liberer') {
+    if (await confirmer(`Libérer ${b.dataset.nom} ? Ce poste sera bloqué au prochain contrôle et la place pourra servir sur un autre ordinateur.`)) agir({action: 'liberer', id});
+    return;
+  }
+  if (act === 'statut') {
+    const s = b.dataset.statut;
+    const msg = {suspendue: 'Suspendre cette licence ? Ses postes seront bloqués au prochain contrôle.', revoquee: 'Résilier cette licence ? Ses postes seront bloqués au prochain contrôle.', active: 'Réactiver cette licence ?'}[s];
+    if (await confirmer(msg)) agir({action: 'modifier_licence', id, statut: s});
+    return;
+  }
+  if (act === 'modifier') {
+    return agir({action: 'modifier_licence', id, postes: +$('#ml-postes-' + id).value || undefined, expire_le: $('#ml-fin-' + id).value || undefined, prix_mensuel: $('#ml-prix-' + id).value === '' ? undefined : +$('#ml-prix-' + id).value});
+  }
+  if (act === 'publier') {
+    const v = b.dataset.version, p = b.dataset.publiee === 'true';
+    if (await confirmer(p ? `Publier la version ${v} ? Tous les postes sous licence la téléchargeront et l'installeront.` : `Retirer la version ${v} ? Les postes qui ne l'ont pas encore ne la recevront plus.`))
+      agir({action: 'publier', version: v, publiee: p});
+  }
+});
+
+$('#filtre').addEventListener('input', () => E && rendre());
+$('#filtre-statut').addEventListener('change', () => E && rendre());
+$('#rafraichir').addEventListener('click', charger);
+
+$('#f-licence').addEventListener('submit', async e => {
+  e.preventDefault();
+  let client = $('#nl-client').value;
+  const nom = $('#nl-nom').value.trim();
+  if (!client && !nom) { avis('Choisissez un client ou saisissez le nom d\'un nouveau client.'); return; }
+  $('#nl-creer').disabled = true;
+  try {
+    if (!client) {
+      const r = await sql({action: 'client', nom, email: $('#nl-email').value.trim()});
+      client = r.id;
+    }
+    const r = await agir({action: 'licence', client_id: client, postes: +$('#nl-postes').value || 1, mois: +$('#nl-mois').value || 1, prix_mensuel: +$('#nl-prix').value, note: $('#nl-note').value.trim() || null});
+    if (r && r.licence) {
+      const l = r.licence, c = E.clients.find(x => x.id === l.client_id);
+      const message = `Bonjour,\n\nVoici votre clé de licence ALOA PDF (${l.postes} poste${l.postes > 1 ? 's' : ''}) :\n\n${l.cle}\n\nAu premier lancement d'ALOA PDF, saisissez cette clé puis cliquez sur « Activer ». L'ordinateur doit être connecté à Internet.\n\nPour toute question : technique@aloa-informatique.com\n\nCordialement,\nALOA INFORMATIQUE`;
+      const z = $('#nl-resultat');
+      z.hidden = false;
+      z.innerHTML = `<p style="margin-top:0">Licence créée pour <b>${esc(c ? c.nom : '')}</b>, valable jusqu'au ${date(l.expire_le)}.</p>
+        <div class="grande-cle" id="nl-cle"></div>
+        <div class="actions" style="margin:14px 0"><button class="bouton" type="button" id="nl-copier-cle">Copier la clé</button><button class="bouton leger" type="button" id="nl-copier-msg">Copier le message pour le client</button></div>
+        <textarea readonly rows="9" aria-label="Message pour le client" id="nl-msg"></textarea>`;
+      $('#nl-cle').textContent = l.cle;
+      $('#nl-msg').value = message;
+      $('#nl-copier-cle').onclick = ev => copier(l.cle, ev.currentTarget);
+      $('#nl-copier-msg').onclick = ev => copier(message, ev.currentTarget);
+      $('#nl-nom').value = ''; $('#nl-note').value = ''; $('#nl-email').value = '';
+      $('#nl-client').value = l.client_id;
+    }
+  } catch (err) {
+    avis('Création refusée : ' + (err.message || err));
+  } finally {
+    $('#nl-creer').disabled = false;
+  }
+});
+
+addEventListener('claude:export', ev => {
+  if (!E) return;
+  const clients = new Map(E.clients.map(c => [c.id, c.nom]));
+  ev.detail.setRows('#t-licences', E.licences.map(l => ({Client: clients.get(l.client_id), 'Clé': l.cle, Postes: `${l.postes_actifs} / ${l.postes}`, Fin: date(l.expire_le), Statut: etatLicence(l)[0], 'Dernière activité': ilya(l.vu_le)})));
+});
+
+(async () => {
+  try { mcp = await claude.use('mcp'); } catch { mcp = null; }
+  if (!mcp) { statut('Connecteur indisponible'); avis('Cette console a besoin du connecteur « ' + SERVEUR + ' » de Claude. Ouvrez-la depuis claude.ai avec ce connecteur connecté.'); return; }
+  charger();
+  setInterval(() => { if (document.visibilityState === 'visible') charger(); }, 120000);
+})();
+}
+</script>
+</body>
+</html>

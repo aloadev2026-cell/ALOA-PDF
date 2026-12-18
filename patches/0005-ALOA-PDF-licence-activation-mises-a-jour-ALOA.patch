@@ -1,0 +1,1942 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ALOA build <technique@aloa-informatique.com>
+Date: Fri, 18 Dec 2026 12:50:58 +0100
+Subject: [PATCH] ALOA PDF : licence, activation, mises a jour ALOA
+
+---
+ Cargo.lock                     |  19 ++
+ aloa/installeur.nsi            |  38 ++-
+ aloa/logo-clair.rgba           | Bin 0 -> 456000 bytes
+ aloa/logo-sombre.rgba          | Bin 0 -> 456000 bytes
+ aloa/serveur.json              |   4 +
+ apps/pdfcraft-cli/Cargo.toml   |   1 +
+ apps/pdfcraft-cli/src/main.rs  |   7 +
+ crates/aloa-licence/Cargo.toml |  30 +++
+ crates/aloa-licence/src/lib.rs | 406 +++++++++++++++++++++++++++++++++
+ crates/aloa-licence/src/maj.rs | 125 ++++++++++
+ crates/aloa-licence/src/ui.rs  | 330 +++++++++++++++++++++++++++
+ crates/ui-egui/Cargo.toml      |   1 +
+ crates/ui-egui/src/app.rs      |  15 ++
+ 13 files changed, 966 insertions(+), 10 deletions(-)
+ create mode 100644 aloa/logo-clair.rgba
+ create mode 100644 aloa/logo-sombre.rgba
+ create mode 100644 aloa/serveur.json
+ create mode 100644 crates/aloa-licence/Cargo.toml
+ create mode 100644 crates/aloa-licence/src/lib.rs
+ create mode 100644 crates/aloa-licence/src/maj.rs
+ create mode 100644 crates/aloa-licence/src/ui.rs
+
+diff --git a/Cargo.lock b/Cargo.lock
+index b9d50e4..3db76e1 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -197,6 +197,23 @@ version = "0.2.21"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
+ 
++[[package]]
++name = "aloa-licence"
++version = "0.23.1"
++dependencies = [
++ "base64 0.22.1",
++ "chrono",
++ "dirs",
++ "ed25519-dalek",
++ "egui",
++ "log",
++ "serde",
++ "serde_json",
++ "sha2 0.10.9",
++ "ureq",
++ "winreg",
++]
++
+ [[package]]
+ name = "ambient-authority"
+ version = "0.0.2"
+@@ -6251,6 +6268,7 @@ dependencies = [
+ name = "pdfcraft-cli"
+ version = "0.23.1"
+ dependencies = [
++ "aloa-licence",
+  "base64 0.23.1",
+  "craft",
+  "craft-image-codecs",
+@@ -6672,6 +6690,7 @@ version = "0.23.1"
+ name = "pdfcraft-ui-egui"
+ version = "0.23.1"
+ dependencies = [
++ "aloa-licence",
+  "arboard",
+  "base64 0.23.1",
+  "block2 0.6.2",
+diff --git a/aloa/installeur.nsi b/aloa/installeur.nsi
+index 5e769b8..8f7ec70 100644
+--- a/aloa/installeur.nsi
++++ b/aloa/installeur.nsi
+@@ -4,6 +4,7 @@ Unicode true
+ !include "MUI2.nsh"
+ !include "x64.nsh"
+ !include "FileFunc.nsh"
++!include "LogicLib.nsh"
+ Name "ALOA PDF"
+ OutFile "${SORTIE}"
+ InstallDir "$LOCALAPPDATA\Programs\ALOA INFORMATIQUE\ALOA PDF"
+@@ -11,7 +12,7 @@ InstallDirRegKey HKCU "Software\ALOA PDF" "InstallDir"
+ RequestExecutionLevel user
+ SetCompressor /SOLID lzma
+ BrandingText "ALOA INFORMATIQUE - technique@aloa-informatique.com"
+-VIProductVersion "${VERSION}.0"
++VIProductVersion "${VERSION}"
+ VIAddVersionKey /LANG=1036 "ProductName" "ALOA PDF"
+ VIAddVersionKey /LANG=1036 "CompanyName" "ALOA INFORMATIQUE"
+ VIAddVersionKey /LANG=1036 "FileDescription" "Installation d'ALOA PDF"
+@@ -46,16 +47,26 @@ Function .onInit
+ FunctionEnd
+ 
+ !macro FERMEE
+-  ; L'exe ne se remplace pas tant que l'application tourne.
++  ; L'exe ne se remplace pas tant que l'application tourne. En silencieux (mise à jour lancée par
++  ; l'application), on attend jusqu'à 10 minutes qu'elle se ferme.
+   ${If} ${FileExists} "$INSTDIR\aloa-pdf.exe"
+-    ClearErrors
+-    FileOpen $0 "$INSTDIR\aloa-pdf.exe" a
+-    ${If} ${Errors}
+-      MessageBox MB_ICONEXCLAMATION "ALOA PDF est ouvert. Enregistrez vos documents, fermez-le, puis relancez." /SD IDOK
+-      SetErrorLevel 5
+-      Quit
+-    ${EndIf}
+-    FileClose $0
++    StrCpy $1 0
++    ${Do}
++      ClearErrors
++      FileOpen $0 "$INSTDIR\aloa-pdf.exe" a
++      ${IfNot} ${Errors}
++        FileClose $0
++        ${Break}
++      ${EndIf}
++      ${IfNot} ${Silent}
++      ${OrIf} $1 >= 600
++        MessageBox MB_ICONEXCLAMATION "ALOA PDF est ouvert. Enregistrez vos documents, fermez-le, puis relancez." /SD IDOK
++        SetErrorLevel 5
++        Quit
++      ${EndIf}
++      IntOp $1 $1 + 1
++      Sleep 1000
++    ${Loop}
+   ${EndIf}
+ !macroend
+ 
+@@ -136,6 +147,13 @@ SectionEnd
+ 
+ Section "-Actualiser"
+   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, i 0, i 0)'
++  ; Mise à jour lancée depuis ALOA PDF : on le rouvre.
++  ${GetParameters} $0
++  ClearErrors
++  ${GetOptions} $0 "/RELANCER" $1
++  ${IfNot} ${Errors}
++    Exec '"$INSTDIR\aloa-pdf.exe"'
++  ${EndIf}
+ SectionEnd
+ 
+ Section "Uninstall"
+diff --git a/aloa/logo-clair.rgba b/aloa/logo-clair.rgba
+new file mode 100644
+index 0000000000000000000000000000000000000000..aabcf1a501bc21d0aa11dd9f8b3dfe5afc8ed973
+GIT binary patch
+literal 456000
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/aloa/logo-sombre.rgba b/aloa/logo-sombre.rgba
+new file mode 100644
+index 0000000000000000000000000000000000000000..ed56efbf9d5bdf9f910cc9d1bb7ef91258a24d9d
+GIT binary patch
+literal 456000
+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
+GJpUh*Sys&e
+
+literal 0
+HcmV?d00001
+
+diff --git a/aloa/serveur.json b/aloa/serveur.json
+new file mode 100644
+index 0000000..45a1044
+--- /dev/null
++++ b/aloa/serveur.json
+@@ -0,0 +1,4 @@
++{
++  "url": "https://jueydqsdhcjofoclrjjw.supabase.co/functions/v1/licence",
++  "cle_publique": "52FGl42mqZ8L4Nr5ifZV85pVY/EFodZb8/oryBG0jt0="
++}
+diff --git a/apps/pdfcraft-cli/Cargo.toml b/apps/pdfcraft-cli/Cargo.toml
+index 2cfba88..6f50e93 100644
+--- a/apps/pdfcraft-cli/Cargo.toml
++++ b/apps/pdfcraft-cli/Cargo.toml
+@@ -13,6 +13,7 @@ path = "src/main.rs"
+ workspace = true
+ 
+ [dependencies]
++aloa-licence = { path = "../../crates/aloa-licence" }
+ pdfcraft-render = { workspace = true }
+ serde_json = { workspace = true }
+ pdfcraft-engine = { workspace = true }
+diff --git a/apps/pdfcraft-cli/src/main.rs b/apps/pdfcraft-cli/src/main.rs
+index 04e67b5..f080678 100644
+--- a/apps/pdfcraft-cli/src/main.rs
++++ b/apps/pdfcraft-cli/src/main.rs
+@@ -128,6 +128,13 @@ fn main() -> ExitCode {
+         Some("--help" | "-h") => Some("--help"),
+         _ => args.first().map(String::as_str),
+     };
++    // ALOA : l'outil en ligne de commande exige, comme l'application, une licence valide.
++    if !matches!(command, None | Some("--help" | "-h" | "help" | "--version"))
++        && let Err(m) = aloa_licence::exiger()
++    {
++        let _ = writeln!(std::io::stderr().lock(), "aloa-pdf-cli: {m}");
++        return ExitCode::from(3);
++    }
+     let result = match command {
+         Some("--help" | "-h" | "help") => stdout_line(format_args!("{USAGE}")),
+         None => Err(format!("usage:\n{USAGE}").into()),
+diff --git a/crates/aloa-licence/Cargo.toml b/crates/aloa-licence/Cargo.toml
+new file mode 100644
+index 0000000..f9f89e1
+--- /dev/null
++++ b/crates/aloa-licence/Cargo.toml
+@@ -0,0 +1,30 @@
++[package]
++name = "aloa-licence"
++description = "Licence ALOA PDF : activation, jeton signe, controle en ligne et mises a jour"
++version.workspace = true
++edition.workspace = true
++license = "LicenseRef-ALOA"
++publish = false
++
++[features]
++default = []
++# L'ecran d'activation et le bandeau de mise a jour de l'application.
++ui = ["dep:egui"]
++
++[dependencies]
++base64 = "0.22"
++chrono = { workspace = true, features = ["clock"] }
++dirs = "7"
++log = { workspace = true }
++ed25519-dalek = { version = "3.0.0", default-features = false }
++serde = { workspace = true }
++serde_json = { workspace = true }
++sha2 = "0.10"
++ureq = { version = "3.4", default-features = false, features = ["rustls-no-provider", "_ring", "gzip", "platform-verifier"] }
++egui = { workspace = true, optional = true }
++
++[lints]
++workspace = true
++
++[target.'cfg(windows)'.dependencies]
++winreg = "0.55"
+diff --git a/crates/aloa-licence/src/lib.rs b/crates/aloa-licence/src/lib.rs
+new file mode 100644
+index 0000000..21ff5b0
+--- /dev/null
++++ b/crates/aloa-licence/src/lib.rs
+@@ -0,0 +1,406 @@
++//! Licence ALOA PDF.
++//!
++//! Le serveur (fonction Supabase « licence ») remet un jeton signé en Ed25519 :
++//! `base64url(JSON) "." base64url(signature)`. Le jeton nomme la clé, le poste (empreinte de la
++//! machine) et la date jusqu'à laquelle il vaut sans nouveau contrôle (7 jours au plus, jamais
++//! au-delà de la fin de la licence). L'application le vérifie hors ligne à chaque démarrage et le
++//! renouvelle en ligne au démarrage puis toutes les 12 heures.
++
++use std::path::PathBuf;
++use std::sync::OnceLock;
++use std::time::{Duration, SystemTime, UNIX_EPOCH};
++
++use base64::Engine as _;
++use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
++use ed25519_dalek::{Signature, Verifier as _, VerifyingKey};
++use serde::{Deserialize, Serialize};
++use sha2::{Digest as _, Sha256};
++
++pub mod maj;
++#[cfg(feature = "ui")]
++pub mod ui;
++
++/// Adresse du serveur et clé publique de signature (fichier `aloa/serveur.json` du dépôt).
++const SERVEUR: &str = include_str!("../../../aloa/serveur.json");
++
++/// Adresse e-mail affichée partout où le client doit contacter ALOA.
++pub const CONTACT: &str = "technique@aloa-informatique.com";
++
++#[derive(Deserialize)]
++struct Serveur {
++    url: String,
++    cle_publique: String,
++}
++
++fn serveur() -> &'static Serveur {
++    static S: OnceLock<Serveur> = OnceLock::new();
++    S.get_or_init(|| serde_json::from_str(SERVEUR).unwrap_or(Serveur { url: String::new(), cle_publique: String::new() }))
++}
++
++fn cle_publique() -> Option<VerifyingKey> {
++    let octets: [u8; 32] = STANDARD.decode(serveur().cle_publique.trim()).ok()?.try_into().ok()?;
++    VerifyingKey::from_bytes(&octets).ok()
++}
++
++/// Vérifie une signature du serveur sur `message`.
++pub(crate) fn signature_valide(message: &[u8], signature_b64url: &str) -> bool {
++    let (Some(cle), Ok(sig)) = (cle_publique(), URL_SAFE_NO_PAD.decode(signature_b64url.trim())) else {
++        return false;
++    };
++    let Ok(sig) = Signature::from_slice(&sig) else { return false };
++    cle.verify(message, &sig).is_ok()
++}
++
++/// La version d'ALOA PDF, à quatre nombres : celle de PdfCraft, puis la révision ALOA.
++pub fn version() -> &'static str {
++    option_env!("ALOA_VERSION").unwrap_or(concat!(env!("CARGO_PKG_VERSION"), ".0"))
++}
++
++/// `a` est-elle plus récente que `b` ? (nombres séparés par des points)
++pub fn plus_recente(a: &str, b: &str) -> bool {
++    let n = |v: &str| v.split('.').map(|x| x.trim().parse::<u64>().unwrap_or(0)).collect::<Vec<_>>();
++    let (mut a, mut b) = (n(a), n(b));
++    let l = a.len().max(b.len());
++    a.resize(l, 0);
++    b.resize(l, 0);
++    a > b
++}
++
++fn maintenant() -> u64 {
++    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
++}
++
++// ---------------------------------------------------------------------------------------------
++// Le poste
++
++/// Identifiant stable de cette machine, haché : le serveur ne voit jamais l'identifiant brut.
++pub fn empreinte() -> String {
++    static E: OnceLock<String> = OnceLock::new();
++    E.get_or_init(|| {
++        let mut brut = identifiant_machine();
++        if brut.trim().is_empty() {
++            brut = format!("{}|{}", nom_poste(), std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default());
++        }
++        let h = Sha256::digest(format!("aloa-pdf/poste/{}", brut.trim()).as_bytes());
++        h.iter().take(16).map(|b| format!("{b:02x}")).collect()
++    })
++    .clone()
++}
++
++#[cfg(windows)]
++fn identifiant_machine() -> String {
++    use winreg::RegKey;
++    use winreg::enums::{HKEY_LOCAL_MACHINE, KEY_READ, KEY_WOW64_64KEY};
++    RegKey::predef(HKEY_LOCAL_MACHINE)
++        .open_subkey_with_flags(r"SOFTWARE\Microsoft\Cryptography", KEY_READ | KEY_WOW64_64KEY)
++        .and_then(|k| k.get_value::<String, _>("MachineGuid"))
++        .unwrap_or_default()
++}
++
++#[cfg(not(windows))]
++fn identifiant_machine() -> String {
++    ["/etc/machine-id", "/var/lib/dbus/machine-id"].iter().find_map(|p| std::fs::read_to_string(p).ok()).unwrap_or_default()
++}
++
++/// Le nom de l'ordinateur, montré dans la console ALOA.
++pub fn nom_poste() -> String {
++    std::env::var("COMPUTERNAME")
++        .or_else(|_| std::env::var("HOSTNAME"))
++        .or_else(|_| std::fs::read_to_string("/etc/hostname").map(|s| s.trim().to_string()))
++        .unwrap_or_else(|_| "Poste".into())
++}
++
++fn systeme() -> String {
++    format!("{} {}", std::env::consts::OS, std::env::consts::ARCH)
++}
++
++// ---------------------------------------------------------------------------------------------
++// Le jeton et ce qui est enregistré sur le poste
++
++/// Ce que le serveur a signé.
++#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
++pub struct Jeton {
++    pub cle: String,
++    pub poste: String,
++    pub client: String,
++    /// Dernier jour de la licence (AAAA-MM-JJ).
++    pub expire: String,
++    /// Le jeton vaut sans contrôle jusqu'à ce moment (secondes Unix).
++    pub valide_jusqua: u64,
++    pub emis: u64,
++}
++
++impl Jeton {
++    /// La date de fin, en JJ/MM/AAAA.
++    pub fn expire_fr(&self) -> String {
++        let p: Vec<&str> = self.expire.split('-').collect();
++        if p.len() == 3 { format!("{}/{}/{}", p[2], p[1], p[0]) } else { self.expire.clone() }
++    }
++
++    /// Jours restants avant la fin de la licence, le dernier jour compris (heure locale).
++    pub fn jours_restants(&self) -> Option<i64> {
++        let fin = chrono::NaiveDate::parse_from_str(&self.expire, "%Y-%m-%d").ok()?;
++        Some((fin - chrono::Local::now().date_naive()).num_days() + 1)
++    }
++}
++
++/// Lit et vérifie un jeton. `None` s'il n'est pas signé par le serveur ALOA.
++pub fn lire_jeton(jeton: &str) -> Option<Jeton> {
++    let (charge, sig) = jeton.trim().split_once('.')?;
++    if !signature_valide(charge.as_bytes(), sig) {
++        return None;
++    }
++    serde_json::from_slice(&URL_SAFE_NO_PAD.decode(charge).ok()?).ok()
++}
++
++#[derive(Serialize, Deserialize, Default, Clone)]
++struct Etat {
++    cle: Option<String>,
++    jeton: Option<String>,
++    /// L'heure la plus tardive vue par l'application : une horloge reculée se repère.
++    heure_max: u64,
++}
++
++fn chemin_etat() -> Option<PathBuf> {
++    dirs::config_dir().map(|d| d.join("aloa-pdf").join("licence.json"))
++}
++
++fn lire_etat() -> Etat {
++    chemin_etat().and_then(|p| std::fs::read(p).ok()).and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
++}
++
++fn ecrire_etat(e: &Etat) {
++    let Some(p) = chemin_etat() else { return };
++    if let Some(d) = p.parent() {
++        let _ = std::fs::create_dir_all(d);
++    }
++    let tmp = p.with_extension("tmp");
++    if let Ok(b) = serde_json::to_vec_pretty(e)
++        && std::fs::write(&tmp, b).is_ok()
++    {
++        let _ = std::fs::rename(&tmp, &p);
++    }
++}
++
++/// La clé saisie la dernière fois, pour la reproposer.
++pub fn cle_enregistree() -> Option<String> {
++    lire_etat().cle
++}
++
++// ---------------------------------------------------------------------------------------------
++// Statut
++
++#[derive(Clone, Debug)]
++pub enum Statut {
++    /// Licence valide sur ce poste.
++    Valide(Jeton),
++    /// Aucune licence sur ce poste.
++    NonActive,
++    /// Le poste doit se reconnecter, ou la licence est refusée : le message dit pourquoi.
++    Bloque(String),
++}
++
++impl Statut {
++    pub fn est_valide(&self) -> bool {
++        matches!(self, Statut::Valide(_))
++    }
++}
++
++/// Le statut d'après le jeton enregistré, sans réseau.
++pub fn statut_local() -> Statut {
++    let mut e = lire_etat();
++    let Some(texte) = e.jeton.clone() else { return Statut::NonActive };
++    let Some(j) = lire_jeton(&texte) else {
++        return Statut::Bloque("La licence enregistrée sur ce poste n'est pas valide. Saisissez à nouveau votre clé.".into());
++    };
++    if j.poste != empreinte() {
++        return Statut::Bloque("Cette licence a été activée sur un autre ordinateur. Saisissez votre clé pour activer ce poste.".into());
++    }
++    let t = maintenant();
++    if e.heure_max > t + 3600 {
++        return Statut::Bloque(
++            "L'horloge de l'ordinateur semble avoir reculé. Remettez-la à l'heure ou connectez-vous à Internet pour vérifier la licence.".into(),
++        );
++    }
++    if t >= j.valide_jusqua {
++        if j.jours_restants().is_some_and(|d| d <= 0) {
++            return Statut::Bloque(format!(
++                "Votre licence a expiré le {}. Contactez ALOA INFORMATIQUE ({CONTACT}) pour la renouveler.",
++                j.expire_fr()
++            ));
++        }
++        return Statut::Bloque(
++            "La licence n'a pas pu être vérifiée depuis plus de 7 jours. Connectez l'ordinateur à Internet puis réessayez.".into(),
++        );
++    }
++    if t > e.heure_max {
++        e.heure_max = t;
++        ecrire_etat(&e);
++    }
++    Statut::Valide(j)
++}
++
++// ---------------------------------------------------------------------------------------------
++// Le serveur
++
++/// Une mise à jour proposée par le serveur, avec son lien de téléchargement temporaire.
++#[derive(Deserialize, Clone, Debug)]
++pub struct Maj {
++    pub version: String,
++    pub url: String,
++    pub sha256: String,
++    pub taille: Option<u64>,
++    pub notes: Option<String>,
++    pub signature: String,
++}
++
++#[derive(Deserialize)]
++struct Reponse {
++    ok: bool,
++    jeton: Option<String>,
++    code: Option<String>,
++    message: Option<String>,
++    maj: Option<Maj>,
++}
++
++#[derive(Debug)]
++pub enum Resultat {
++    Ok(Jeton, Option<Maj>),
++    /// Le serveur refuse : licence inconnue, expirée, révoquée, postes pleins…
++    Refus {
++        code: String,
++        message: String,
++    },
++    /// Pas de réponse exploitable : le jeton enregistré reste valable jusqu'à sa date.
++    Reseau(String),
++}
++
++pub(crate) fn agent(delai: Duration) -> ureq::Agent {
++    let tls = ureq::tls::TlsConfig::builder().root_certs(ureq::tls::RootCerts::PlatformVerifier).build();
++    ureq::Agent::config_builder()
++        .tls_config(tls)
++        .proxy(ureq::Proxy::try_from_env())
++        .https_only(true)
++        .timeout_global(Some(delai))
++        .http_status_as_error(false)
++        .user_agent(format!("ALOA-PDF/{}", version()))
++        .build()
++        .new_agent()
++}
++
++fn appeler(action: &str, cle: &str) -> Resultat {
++    let corps = serde_json::json!({
++        "action": action,
++        "cle": cle,
++        "poste": empreinte(),
++        "nom": nom_poste(),
++        "systeme": systeme(),
++        "version": version(),
++    });
++    let reponse = agent(Duration::from_secs(20)).post(&serveur().url).header("Content-Type", "application/json").send(corps.to_string());
++    let texte = match reponse {
++        Ok(mut r) => match r.body_mut().read_to_string() {
++            Ok(t) => t,
++            Err(e) => return Resultat::Reseau(e.to_string()),
++        },
++        Err(e) => return Resultat::Reseau(e.to_string()),
++    };
++    let Ok(r) = serde_json::from_str::<Reponse>(&texte) else {
++        return Resultat::Reseau("réponse illisible du serveur de licences".into());
++    };
++    if !r.ok {
++        let code = r.code.unwrap_or_default();
++        let message = r.message.unwrap_or_else(|| "Licence refusée.".into());
++        // Le serveur ne répond pas correctement : ce n'est pas un refus de licence.
++        if code == "serveur" {
++            return Resultat::Reseau(message);
++        }
++        return Resultat::Refus { code, message };
++    }
++    let Some(texte_jeton) = r.jeton else { return Resultat::Reseau("réponse sans jeton".into()) };
++    let Some(j) = lire_jeton(&texte_jeton) else {
++        return Resultat::Reseau("jeton non signé par ALOA".into());
++    };
++    if j.poste != empreinte() {
++        return Resultat::Reseau("jeton d'un autre poste".into());
++    }
++    let mut e = lire_etat();
++    e.cle = Some(j.cle.clone());
++    e.jeton = Some(texte_jeton);
++    e.heure_max = e.heure_max.max(maintenant());
++    ecrire_etat(&e);
++    Resultat::Ok(j, r.maj.filter(|m| plus_recente(&m.version, version())))
++}
++
++/// Active ce poste avec `cle`.
++pub fn activer(cle: &str) -> Resultat {
++    let cle = cle.trim().to_uppercase();
++    let r = appeler("activer", &cle);
++    if matches!(r, Resultat::Refus { .. }) {
++        let mut e = lire_etat();
++        e.cle = Some(cle);
++        ecrire_etat(&e);
++    }
++    r
++}
++
++/// Contrôle la licence enregistrée et renouvelle le jeton. Un refus du serveur (licence expirée,
++/// résiliée, poste libéré) retire le jeton : l'application se bloque.
++pub fn controler() -> Resultat {
++    let Some(cle) = lire_etat().cle else {
++        return Resultat::Refus { code: "aucune".into(), message: "Aucune licence sur ce poste.".into() };
++    };
++    let r = appeler("controler", &cle);
++    if let Resultat::Refus { code, .. } = &r
++        && code != "requete"
++    {
++        let mut e = lire_etat();
++        e.jeton = None;
++        ecrire_etat(&e);
++    }
++    r
++}
++
++/// Pour l'outil en ligne de commande : licence valide, au besoin après un contrôle en ligne.
++pub fn exiger() -> Result<Jeton, String> {
++    match statut_local() {
++        Statut::Valide(j) if j.valide_jusqua > maintenant() + 3 * 86_400 => return Ok(j),
++        Statut::NonActive => {
++            return Err(format!("ALOA PDF n'est pas activé sur ce poste. Ouvrez ALOA PDF pour saisir votre clé de licence, ou contactez {CONTACT}."));
++        }
++        _ => {}
++    }
++    if let Resultat::Refus { message, .. } = controler() {
++        return Err(message);
++    }
++    match statut_local() {
++        Statut::Valide(j) => Ok(j),
++        Statut::Bloque(m) => Err(m),
++        Statut::NonActive => Err(format!("ALOA PDF n'est pas activé sur ce poste. Contactez {CONTACT}.")),
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn versions() {
++        assert!(plus_recente("0.24.0.1", "0.23.1.9"));
++        assert!(plus_recente("0.23.1.1", "0.23.1"));
++        assert!(!plus_recente("0.23.1.0", "0.23.1"));
++        assert!(!plus_recente("0.23.0.9", "0.23.1.0"));
++    }
++
++    #[test]
++    fn serveur_configure() {
++        assert!(cle_publique().is_some(), "aloa/serveur.json : clé publique manquante");
++        assert!(serveur().url.starts_with("https://"));
++    }
++
++    #[test]
++    fn jeton_falsifie_refuse() {
++        let charge = URL_SAFE_NO_PAD.encode(br#"{"cle":"X","poste":"p","client":"c","expire":"2099-01-01","valide_jusqua":99999999999,"emis":0}"#);
++        assert!(lire_jeton(&format!("{charge}.{}", URL_SAFE_NO_PAD.encode([0u8; 64]))).is_none());
++    }
++}
+diff --git a/crates/aloa-licence/src/maj.rs b/crates/aloa-licence/src/maj.rs
+new file mode 100644
+index 0000000..f3990f0
+--- /dev/null
++++ b/crates/aloa-licence/src/maj.rs
+@@ -0,0 +1,125 @@
++//! Mises à jour ALOA PDF : le serveur de licences propose la dernière version publiée depuis la
++//! console, avec un lien temporaire et une signature. L'installeur est téléchargé, vérifié
++//! (SHA-256 signé par le serveur), puis lancé en silencieux : tout de suite si l'utilisateur le
++//! demande, sinon à la fermeture de l'application.
++
++use std::io::{Read as _, Write as _};
++use std::path::PathBuf;
++use std::sync::Mutex;
++use std::sync::atomic::{AtomicU64, Ordering};
++use std::time::Duration;
++
++use sha2::{Digest as _, Sha256};
++
++use crate::Maj;
++
++/// L'installeur prêt, vérifié, et sa version.
++static PRETE: Mutex<Option<(PathBuf, String)>> = Mutex::new(None);
++
++/// La signature du serveur couvre la version et l'empreinte du fichier.
++pub fn signee(m: &Maj) -> bool {
++    m.sha256.len() == 64 && crate::signature_valide(format!("aloa-pdf-maj:{}:{}", m.version, m.sha256).as_bytes(), &m.signature)
++}
++
++fn dossier() -> PathBuf {
++    std::env::temp_dir().join("aloa-pdf-maj")
++}
++
++fn sha256_fichier(p: &std::path::Path) -> Option<String> {
++    let mut f = std::fs::File::open(p).ok()?;
++    let mut h = Sha256::new();
++    let mut tampon = vec![0u8; 1 << 16];
++    loop {
++        let n = f.read(&mut tampon).ok()?;
++        if n == 0 {
++            break;
++        }
++        h.update(&tampon[..n]);
++    }
++    Some(h.finalize().iter().map(|b| format!("{b:02x}")).collect())
++}
++
++/// Télécharge et vérifie l'installeur ; `recu` compte les octets reçus.
++pub fn telecharger(m: &Maj, recu: &AtomicU64) -> Result<PathBuf, String> {
++    if !signee(m) {
++        return Err("mise à jour non signée par ALOA".into());
++    }
++    let d = dossier();
++    std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
++    let cible = d.join(format!("ALOA-PDF-{}.exe", m.version.replace(|c: char| !c.is_ascii_digit() && c != '.', "")));
++    if sha256_fichier(&cible).as_deref() == Some(m.sha256.as_str()) {
++        return Ok(cible);
++    }
++    let partiel = cible.with_extension("partiel");
++    let mut r = crate::agent(Duration::from_secs(3600)).get(&m.url).call().map_err(|e| e.to_string())?;
++    if !r.status().is_success() {
++        return Err(format!("téléchargement refusé ({})", r.status()));
++    }
++    let mut lecteur = r.body_mut().with_config().limit(1 << 30).reader();
++    let mut f = std::fs::File::create(&partiel).map_err(|e| e.to_string())?;
++    let mut h = Sha256::new();
++    let mut tampon = vec![0u8; 1 << 16];
++    loop {
++        let n = lecteur.read(&mut tampon).map_err(|e| e.to_string())?;
++        if n == 0 {
++            break;
++        }
++        h.update(&tampon[..n]);
++        f.write_all(&tampon[..n]).map_err(|e| e.to_string())?;
++        recu.fetch_add(n as u64, Ordering::Relaxed);
++    }
++    drop(f);
++    let somme: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
++    if somme != m.sha256 {
++        let _ = std::fs::remove_file(&partiel);
++        return Err("fichier de mise à jour altéré".into());
++    }
++    std::fs::rename(&partiel, &cible).map_err(|e| e.to_string())?;
++    if let Ok(mut p) = PRETE.lock() {
++        *p = Some((cible.clone(), m.version.clone()));
++    }
++    Ok(cible)
++}
++
++/// Lance l'installeur en silencieux. `relancer` : il rouvre ALOA PDF une fois installé.
++/// L'installeur attend lui-même la fermeture de l'application.
++pub fn lancer(chemin: &std::path::Path, relancer: bool) -> Result<(), String> {
++    let mut c = std::process::Command::new(chemin);
++    c.arg("/S");
++    if relancer {
++        c.arg("/RELANCER");
++    }
++    #[cfg(windows)]
++    {
++        use std::os::windows::process::CommandExt as _;
++        // DETACHED_PROCESS : l'installeur survit à la fermeture de l'application.
++        c.creation_flags(0x0000_0008);
++    }
++    c.spawn().map(|_| ()).map_err(|e| e.to_string())?;
++    if let Ok(mut p) = PRETE.lock() {
++        *p = None;
++    }
++    Ok(())
++}
++
++/// À la fermeture : installe la mise à jour téléchargée que l'utilisateur n'a pas lancée.
++pub fn a_la_fermeture() {
++    let prete = PRETE.lock().ok().and_then(|mut p| p.take());
++    if let Some((chemin, _)) = prete {
++        let _ = lancer(&chemin, false);
++    }
++}
++
++/// La version téléchargée et prête à installer, s'il y en a une.
++pub fn prete() -> Option<String> {
++    PRETE.lock().ok().and_then(|p| p.as_ref().map(|(_, v)| v.clone()))
++}
++
++/// Installe tout de suite la mise à jour prête, puis rouvre ALOA PDF.
++pub fn installer_maintenant() -> Result<(), String> {
++    let prete = PRETE.lock().ok().and_then(|p| p.clone());
++    match prete {
++        Some((chemin, _)) => lancer(&chemin, true),
++        None => Err("aucune mise à jour prête".into()),
++    }
++}
+diff --git a/crates/aloa-licence/src/ui.rs b/crates/aloa-licence/src/ui.rs
+new file mode 100644
+index 0000000..32380c4
+--- /dev/null
++++ b/crates/aloa-licence/src/ui.rs
+@@ -0,0 +1,330 @@
++//! L'écran d'activation, qui remplace toute l'application tant que la licence n'est pas valide,
++//! et le bandeau (mise à jour prête, licence bientôt expirée).
++
++use std::sync::atomic::AtomicU64;
++use std::sync::{Arc, Mutex, OnceLock, mpsc};
++use std::time::{Duration, Instant};
++
++use egui::{Align, Layout, RichText, Sense, TextureHandle, TextureOptions, Vec2, ViewportCommand};
++
++use crate::{CONTACT, Maj, Resultat, Statut};
++
++/// Contrôle en ligne au démarrage, puis à cet intervalle.
++const INTERVALLE: Duration = Duration::from_secs(12 * 3600);
++/// Après un échec réseau, on réessaie plus tôt.
++const APRES_ECHEC: Duration = Duration::from_secs(30 * 60);
++
++/// Le logo ALOA, en pixels RGBA bruts (aloa/logo-*.rgba, 600 × 190).
++const LOGO_TAILLE: [usize; 2] = [600, 190];
++const LOGO_CLAIR: &[u8] = include_bytes!("../../../aloa/logo-clair.rgba");
++const LOGO_SOMBRE: &[u8] = include_bytes!("../../../aloa/logo-sombre.rgba");
++
++enum Evt {
++    Activation(Resultat),
++    Controle(Resultat),
++    Telechargee(Result<String, String>),
++}
++
++enum EtatMaj {
++    Aucune,
++    EnCours { version: String },
++    Prete(String),
++    Echec,
++}
++
++struct Garde {
++    statut: Statut,
++    cle: String,
++    message: Option<String>,
++    activation_en_cours: bool,
++    controle_en_cours: bool,
++    prochain_controle: Instant,
++    prochain_local: Instant,
++    maj: EtatMaj,
++    tx: mpsc::Sender<Evt>,
++    rx: mpsc::Receiver<Evt>,
++    logo: Option<(TextureHandle, bool)>,
++    fermer_bandeau_expiration: bool,
++}
++
++fn garde() -> &'static Mutex<Garde> {
++    static G: OnceLock<Mutex<Garde>> = OnceLock::new();
++    G.get_or_init(|| {
++        let (tx, rx) = mpsc::channel();
++        Mutex::new(Garde {
++            statut: crate::statut_local(),
++            cle: crate::cle_enregistree().unwrap_or_default(),
++            message: None,
++            activation_en_cours: false,
++            controle_en_cours: false,
++            prochain_controle: Instant::now(),
++            prochain_local: Instant::now() + Duration::from_secs(3600),
++            maj: EtatMaj::Aucune,
++            tx,
++            rx,
++            logo: None,
++            fermer_bandeau_expiration: false,
++        })
++    })
++}
++
++/// La licence est-elle valide ? L'application ne traite ni fichiers ni commandes sinon.
++pub fn autorise() -> bool {
++    garde().lock().is_ok_and(|g| g.statut.est_valide())
++}
++
++/// À appeler en tête de chaque passe d'interface. Faux : l'écran d'activation a tout dessiné et
++/// l'application ne doit rien afficher d'autre.
++pub fn garde_ui(ui: &mut egui::Ui) -> bool {
++    let Ok(mut g) = garde().lock() else { return false };
++    let ctx = ui.ctx().clone();
++    g.pomper(&ctx);
++    if g.statut.est_valide() {
++        g.bandeau(ui);
++        true
++    } else {
++        g.ecran(ui);
++        false
++    }
++}
++
++impl Garde {
++    fn pomper(&mut self, ctx: &egui::Context) {
++        while let Ok(evt) = self.rx.try_recv() {
++            match evt {
++                Evt::Activation(r) => {
++                    self.activation_en_cours = false;
++                    self.resultat(ctx, r, true);
++                }
++                Evt::Controle(r) => {
++                    self.controle_en_cours = false;
++                    self.resultat(ctx, r, false);
++                }
++                Evt::Telechargee(Ok(v)) => self.maj = EtatMaj::Prete(v),
++                Evt::Telechargee(Err(e)) => {
++                    log::warn!(target: "aloa::maj", "mise à jour : {e}");
++                    self.maj = EtatMaj::Echec;
++                }
++            }
++        }
++        let maintenant = Instant::now();
++        // Le jeton peut arriver à échéance pendant que l'application reste ouverte.
++        if maintenant >= self.prochain_local {
++            self.prochain_local = maintenant + Duration::from_secs(3600);
++            if self.statut.est_valide() {
++                self.statut = crate::statut_local();
++            }
++        }
++        if maintenant >= self.prochain_controle && !self.controle_en_cours && !self.activation_en_cours {
++            self.prochain_controle = maintenant + INTERVALLE;
++            if crate::cle_enregistree().is_some() {
++                self.controle_en_cours = true;
++                let (tx, ctx) = (self.tx.clone(), ctx.clone());
++                std::thread::spawn(move || {
++                    let _ = tx.send(Evt::Controle(crate::controler()));
++                    ctx.request_repaint();
++                });
++            }
++        }
++        if self.activation_en_cours || self.controle_en_cours || matches!(self.maj, EtatMaj::EnCours { .. }) {
++            ctx.request_repaint_after(Duration::from_millis(250));
++        } else {
++            ctx.request_repaint_after(Duration::from_secs(600));
++        }
++    }
++
++    fn resultat(&mut self, ctx: &egui::Context, r: Resultat, activation: bool) {
++        match r {
++            Resultat::Ok(j, maj) => {
++                self.statut = Statut::Valide(j);
++                self.message = None;
++                if let Some(m) = maj {
++                    self.telecharger(ctx, m);
++                }
++            }
++            Resultat::Refus { message, .. } => {
++                if activation {
++                    self.message = Some(message);
++                } else {
++                    self.statut = Statut::Bloque(message);
++                }
++            }
++            Resultat::Reseau(e) => {
++                log::warn!(target: "aloa::licence", "serveur de licences : {e}");
++                self.prochain_controle = Instant::now() + APRES_ECHEC;
++                if activation {
++                    self.message = Some(
++                        "Impossible de joindre le serveur de licences ALOA. Vérifiez la connexion Internet de l'ordinateur, puis réessayez.".into(),
++                    );
++                } else {
++                    self.statut = crate::statut_local();
++                }
++            }
++        }
++    }
++
++    fn telecharger(&mut self, ctx: &egui::Context, m: Maj) {
++        let deja = match &self.maj {
++            EtatMaj::EnCours { version, .. } | EtatMaj::Prete(version) => version == &m.version,
++            EtatMaj::Aucune | EtatMaj::Echec => false,
++        };
++        if deja || !crate::maj::signee(&m) {
++            return;
++        }
++        let recu = Arc::new(AtomicU64::new(0));
++        self.maj = EtatMaj::EnCours { version: m.version.clone() };
++        let (tx, ctx) = (self.tx.clone(), ctx.clone());
++        std::thread::spawn(move || {
++            let r = crate::maj::telecharger(&m, &recu).map(|_| m.version.clone());
++            let _ = tx.send(Evt::Telechargee(r));
++            ctx.request_repaint();
++        });
++    }
++
++    fn activer(&mut self, ctx: &egui::Context) {
++        let cle = self.cle.trim().to_uppercase();
++        if cle.is_empty() || self.activation_en_cours {
++            return;
++        }
++        self.cle = cle.clone();
++        self.activation_en_cours = true;
++        self.message = None;
++        let (tx, ctx) = (self.tx.clone(), ctx.clone());
++        std::thread::spawn(move || {
++            let _ = tx.send(Evt::Activation(crate::activer(&cle)));
++            ctx.request_repaint();
++        });
++    }
++
++    /// Le bandeau en haut de la fenêtre, quand il y a quelque chose à dire.
++    fn bandeau(&mut self, ui: &mut egui::Ui) {
++        let prete = match &self.maj {
++            EtatMaj::Prete(v) => Some(v.clone()),
++            _ => None,
++        };
++        let expire = match &self.statut {
++            Statut::Valide(j) if !self.fermer_bandeau_expiration => j.jours_restants().filter(|d| *d <= 7).map(|_| j.expire_fr()),
++            _ => None,
++        };
++        if prete.is_none() && expire.is_none() {
++            return;
++        }
++        let ctx = ui.ctx().clone();
++        egui::Panel::top("aloa-bandeau").show(ui, |ui| {
++            ui.add_space(4.0);
++            if let Some(v) = prete {
++                ui.horizontal_wrapped(|ui| {
++                    ui.label(RichText::new(format!("La version {v} d'ALOA PDF est prête.")).strong());
++                    ui.label("Elle s'installera à la fermeture du logiciel, ou maintenant :");
++                    if ui.button("Redémarrer et installer").clicked() {
++                        match crate::maj::installer_maintenant() {
++                            Ok(()) => ctx.send_viewport_cmd(ViewportCommand::Close),
++                            Err(e) => log::warn!(target: "aloa::maj", "installation : {e}"),
++                        }
++                    }
++                });
++            }
++            if let Some(date) = expire {
++                ui.horizontal_wrapped(|ui| {
++                    ui.label(format!("Votre licence ALOA PDF se termine le {date}. Contactez ALOA INFORMATIQUE ({CONTACT}) pour la renouveler."));
++                    if ui.small_button("Masquer").clicked() {
++                        self.fermer_bandeau_expiration = true;
++                    }
++                });
++            }
++            ui.add_space(4.0);
++        });
++    }
++
++    fn logo(&mut self, ctx: &egui::Context, sombre: bool) -> Option<TextureHandle> {
++        if self.logo.as_ref().is_none_or(|(_, s)| *s != sombre) {
++            let octets = if sombre { LOGO_SOMBRE } else { LOGO_CLAIR };
++            if octets.len() != LOGO_TAILLE[0] * LOGO_TAILLE[1] * 4 {
++                return None;
++            }
++            let image = egui::ColorImage::from_rgba_unmultiplied(LOGO_TAILLE, octets);
++            self.logo = Some((ctx.load_texture("aloa-logo", image, TextureOptions::LINEAR), sombre));
++        }
++        self.logo.as_ref().map(|(t, _)| t.clone())
++    }
++
++    /// L'écran d'activation, seul à l'écran.
++    fn ecran(&mut self, ui: &mut egui::Ui) {
++        let ctx = ui.ctx().clone();
++        let sombre = ui.visuals().dark_mode;
++        egui::Panel::top("aloa-barre").show(ui, barre);
++        egui::CentralPanel::default().show(ui, |ui| {
++            ui.with_layout(Layout::top_down(Align::Center), |ui| {
++                ui.add_space((ui.available_height() * 0.12).clamp(12.0, 90.0));
++                if let Some(t) = self.logo(&ctx, sombre) {
++                    ui.add(egui::Image::new(&t).fit_to_exact_size(Vec2::new(240.0, 76.0)));
++                }
++                ui.add_space(18.0);
++                ui.heading("Activer ALOA PDF");
++                ui.add_space(6.0);
++                let largeur = ui.available_width().min(440.0);
++                ui.allocate_ui(Vec2::new(largeur, 0.0), |ui| {
++                    ui.with_layout(Layout::top_down(Align::Center), |ui| {
++                        if let Statut::Bloque(m) = &self.statut
++                            && self.message.is_none()
++                        {
++                            ui.label(RichText::new(m).color(ui.visuals().warn_fg_color));
++                            ui.add_space(8.0);
++                        }
++                        ui.label("Saisissez la clé de licence fournie par ALOA INFORMATIQUE.");
++                        ui.add_space(10.0);
++                        let champ = ui.add(
++                            egui::TextEdit::singleline(&mut self.cle)
++                                .hint_text("ALOA-XXXX-XXXX-XXXX-XXXX")
++                                .desired_width(largeur.min(330.0))
++                                .font(egui::TextStyle::Monospace)
++                                .align(egui::Align2::CENTER_CENTER),
++                        );
++                        let entree = champ.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
++                        ui.add_space(10.0);
++                        let pret = !self.activation_en_cours && !self.cle.trim().is_empty();
++                        let bouton = ui.add_enabled(pret, egui::Button::new(RichText::new("Activer").strong()).min_size(Vec2::new(140.0, 34.0)));
++                        if (bouton.clicked() || entree) && pret {
++                            self.activer(&ctx);
++                        }
++                        if self.activation_en_cours {
++                            ui.add_space(8.0);
++                            ui.horizontal(|ui| {
++                                ui.spinner();
++                                ui.label("Vérification de la licence…");
++                            });
++                        }
++                        if let Some(m) = &self.message {
++                            ui.add_space(10.0);
++                            ui.label(RichText::new(m).color(ui.visuals().error_fg_color));
++                        }
++                        ui.add_space(28.0);
++                        ui.label(RichText::new(format!("Besoin d'une licence ou d'aide ? Écrivez à {CONTACT}")).weak());
++                        ui.label(RichText::new(format!("Poste : {} · ALOA PDF {}", crate::nom_poste(), crate::version())).weak().small());
++                    });
++                });
++            });
++        });
++    }
++}
++
++/// Une barre de titre minimale : la fenêtre de l'application dessine d'habitude la sienne.
++fn barre(ui: &mut egui::Ui) {
++    ui.horizontal(|ui| {
++        ui.label(RichText::new("ALOA PDF").strong());
++        let reste = ui.available_rect_before_wrap();
++        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
++            if ui.add(egui::Button::new("✕").frame(false)).on_hover_text("Fermer").clicked() {
++                ui.ctx().send_viewport_cmd(ViewportCommand::Close);
++            }
++            if ui.add(egui::Button::new("—").frame(false)).on_hover_text("Réduire").clicked() {
++                ui.ctx().send_viewport_cmd(ViewportCommand::Minimized(true));
++            }
++            let zone = egui::Rect::from_min_max(reste.min, egui::pos2(ui.min_rect().left() - 4.0, reste.max.y));
++            let r = ui.interact(zone, ui.scope_id().with("aloa-glisser"), Sense::click_and_drag());
++            if r.drag_started() {
++                ui.ctx().send_viewport_cmd(ViewportCommand::StartDrag);
++            }
++        });
++    });
++}
+diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
+index eb9102e..7f1d24b 100644
+--- a/crates/ui-egui/Cargo.toml
++++ b/crates/ui-egui/Cargo.toml
+@@ -57,6 +57,7 @@ unicode-bidi = "0.3"
+ skrifa = "0.44"
+ 
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
++aloa-licence = { path = "../aloa-licence", features = ["ui"] }
+ # Help ▸ Check for updates: the facade's update crate builds only natively. The file service and the save flow
+ # (`dialogs`) sit on rfd's blocking panels and threads, so they are native too; the web saves through the
+ # platform's BrowserFiles (`editing/save.rs`).
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index 78f13d5..adcfe13 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -718,6 +718,9 @@ impl eframe::App for PdfCraftApp {
+         if !crate::settings::is_nightly() {
+             self.updater.start_pending_update();
+         }
++        // ALOA : la mise à jour téléchargée s'installe à la fermeture.
++        #[cfg(not(target_arch = "wasm32"))]
++        aloa_licence::maj::a_la_fermeture();
+         if let Some(at_exit) = self.at_exit.take() {
+             at_exit();
+         }
+@@ -730,6 +733,12 @@ impl eframe::App for PdfCraftApp {
+     /// every open tab, keeps running; see `frame_guard`.
+     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+         self.begin_logic();
++        // ALOA : sans licence valide, l'application ne traite ni fichiers ni commandes.
++        #[cfg(not(target_arch = "wasm32"))]
++        if !aloa_licence::ui::autorise() {
++            self.run_close_path(ctx);
++            return;
++        }
+         #[cfg(not(target_arch = "wasm32"))]
+         self.update_logic(ctx);
+         self.guarded_frame(ctx, |app| app.logic_unguarded(ctx));
+@@ -748,6 +757,12 @@ impl eframe::App for PdfCraftApp {
+             panels.pump_with(&mut self.dialogs, Some(&*frame));
+         }
+         let ctx = ui.ctx().clone();
++        // ALOA : l'écran d'activation remplace l'application tant que la licence n'est pas valide.
++        #[cfg(not(target_arch = "wasm32"))]
++        if !aloa_licence::ui::garde_ui(ui) {
++            self.end_ui();
++            return;
++        }
+         self.guarded_frame(&ctx, |app| app.ui_unguarded(ui));
+         self.end_ui();
+         if !self.frame_panicked
+-- 
+2.43.0
+

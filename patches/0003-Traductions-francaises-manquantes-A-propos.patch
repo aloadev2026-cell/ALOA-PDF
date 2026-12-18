@@ -1,0 +1,207 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ALOA build <technique@aloa-informatique.com>
+Date: Thu, 17 Dec 2026 16:47:47 +0100
+Subject: [PATCH] Traductions francaises manquantes, A propos
+
+---
+ Cargo.toml                          |   6 ++
+ aloa/rebrand.py                     |   4 +
+ aloa/traductions-fr.tsv             | 133 ++++++++++++++++++++++++++++
+ crates/ui-egui/src/dialogs/about.rs |   2 +-
+ 4 files changed, 144 insertions(+), 1 deletion(-)
+ create mode 100644 aloa/traductions-fr.tsv
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 4a58b69..3e753b2 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -174,6 +174,12 @@ incremental = false
+ lto = "thin"
+ codegen-units = 1
+ 
++# ALOA : ces deux modules depassent 7 Go de memoire a la compilation avec une seule unite.
++[profile.release.package.pdfcraft-ui-egui]
++codegen-units = 8
++[profile.release.package.craft-imaging]
++codegen-units = 8
++
+ # Vendored, patched third-party crates (see vendor/README.md). Each patch is meant to go upstream.
+ [workspace.metadata.cl]
+ selection = ["pdfcraft", "pdfcraft-ui-egui", "pdfcraft-web"]
+diff --git a/aloa/rebrand.py b/aloa/rebrand.py
+index 6b8dde1..dd7bc25 100644
+--- a/aloa/rebrand.py
++++ b/aloa/rebrand.py
+@@ -48,6 +48,9 @@ NOUVEAUX = {
+     "ALOA PDF's checks found no problems for {level}. This is not a validator result.": "Les contrôles d'ALOA PDF n'ont trouvé aucun problème pour {level}. Ce n'est pas le résultat d'un validateur.",
+   }
+ }
++for _l in pathlib.Path(__file__).with_name("traductions-fr.tsv").read_text(encoding="utf8").splitlines():
++    if _l.startswith("\t"):
++        _, _a, _b = _l.split("\t"); NOUVEAUX["fr"][_a] = _b
+ RETIRES = re.compile(r"ArtCraft|Discord")
+ 
+ def langues(racine):
+@@ -64,6 +67,7 @@ def langues(racine):
+                     a, b, c = n.split("\t", 2)
+                     c = re.sub(r"\b([Dd])e ALOA", r"\1'ALOA", c); c = re.sub(r"\b([Qq]u)e ALOA", r"\1'ALOA", c)
+                     n = "\t".join((a, b, c))
++                if d.name == "fr": n = re.sub(r"\tPart of\t.*", "\tPart of\tProposé par", n)
+                 ls.append(n)
+             if nom == "pdfcraft.tsv":
+                 deja = {x.split("\t")[1] for x in ls if x.count("\t") >= 2}
+diff --git a/aloa/traductions-fr.tsv b/aloa/traductions-fr.tsv
+new file mode 100644
+index 0000000..38dcdcc
+--- /dev/null
++++ b/aloa/traductions-fr.tsv
+@@ -0,0 +1,133 @@
++# Textes affiches en anglais par PdfCraft 0.23.1, traduits pour ALOA PDF
++	Open…	Ouvrir…
++	New…	Nouveau…
++	Last Opened	Dernière ouverture
++	Created	Date de création
++	Pinned Folders	Dossiers épinglés
++	Pin the folders you open often.	Épinglez les dossiers que vous ouvrez souvent.
++	Pin Folder…	Épingler un dossier…
++	Looking for files…	Recherche de fichiers…
++	Folder unavailable	Dossier indisponible
++	No files	Aucun fichier
++	Show more	Afficher plus
++	Show less	Afficher moins
++	The newest {shown} of {total}	Les {shown} plus récents sur {total}
++	Unpin	Désépingler
++	Unpin {name}	Désépingler {name}
++	Files you open show here.	Les fichiers que vous ouvrez s'affichent ici.
++	Recent file	Fichier récent
++	Pinned folder	Dossier épinglé
++	Opening {name}…	Ouverture de {name}…
++	Remove {name} from Recent	Retirer {name} des fichiers récents
++	Unsaved changes	Modifications non enregistrées
++	Search settings	Rechercher dans les réglages
++	No matching settings	Aucun réglage correspondant
++	Reset Section	Réinitialiser la section
++	Applies at next launch.	S'applique au prochain démarrage.
++	Recent files to keep	Fichiers récents à conserver
++	Lowering this forgets the oldest files. At 0 there is no list.	Réduire ce nombre oublie les fichiers les plus anciens. À 0, il n'y a pas de liste.
++	Appearance Mode	Mode d'affichage
++	Preferences…	Préférences…
++	Document Tabs	Onglets des documents
++	Title Bar	Barre de titre
++	Search commands	Rechercher des commandes
++	Commands	Commandes
++	No pages	Aucune page
++	Action	Action
++	Action name	Nom de l'action
++	Add tab to group	Ajouter l'onglet au groupe
++	Add tab to new group	Ajouter l'onglet à un nouveau groupe
++	Are you Sure you want to delete these {n} pages?	Voulez-vous vraiment supprimer ces {n} pages ?
++	Are you Sure you want to delete this page?	Voulez-vous vraiment supprimer cette page ?
++	Delete page?	Supprimer la page ?
++	Bookmark	Signet
++	Bottom margin	Marge inférieure
++	Top margin	Marge supérieure
++	Left margin	Marge gauche
++	Right margin	Marge droite
++	Certificate chain	Chaîne de certification
++	Certificate details	Détails du certificat
++	Choose a photo	Choisir une photo
++	Cleaning up scans	Nettoyage des numérisations
++	Close group	Fermer le groupe
++	Corrected text	Texte corrigé
++	Couldn't open {name}: {reason}	Impossible d'ouvrir {name} : {reason}
++	Create PDF from Images	Créer un PDF à partir d'images
++	Custom properties	Propriétés personnalisées
++	Custom stamp	Tampon personnalisé
++	Custom stamps	Tampons personnalisés
++	Custom text	Texte personnalisé
++	Custom zoom (%)	Zoom personnalisé (%)
++	Digital IDs	Identifiants numériques
++	Drop to add the files	Déposez pour ajouter les fichiers
++	Drop to open the files	Déposez pour ouvrir les fichiers
++	Duplicate tab	Dupliquer l'onglet
++	Edit description	Modifier la description
++	Edit toolbar	Modifier la barre d'outils
++	Enter valid page numbers	Saisissez des numéros de page valides
++	Esc leaves full screen	Échap quitte le plein écran
++	Exporting	Exportation
++	From page	De la page
++	To page	À la page
++	to (of {n})	à (sur {n})
++	Group name	Nom du groupe
++	Header and footer text	Texte d'en-tête et de pied de page
++	Highlight Style	Style de surbrillance
++	Line Style	Style de trait
++	Line Thickness	Épaisseur du trait
++	Link Type	Type de lien
++	Move to another group	Déplacer vers un autre groupe
++	My stamps	Mes tampons
++	New group	Nouveau groupe
++	New tab in group	Nouvel onglet dans le groupe
++	Not added: {names}. Combine takes PDFs, images and text files.	Non ajoutés : {names}. Combiner accepte les PDF, les images et les fichiers texte.
++	OCR options	Options d'OCR
++	Open web and email addresses written in the page text	Ouvrir les adresses web et e-mail écrites dans le texte de la page
++	Optimizing	Optimisation
++	Optimizing… reading page {d} of {t}	Optimisation… lecture de la page {d} sur {t}
++	Optimizing… reading the pages	Optimisation… lecture des pages
++	Page Setup…	Mise en page…
++	Page setup dialog is not available on this system.	La boîte de dialogue de mise en page n'est pas disponible sur ce système.
++	Page actions	Actions sur la page
++	Page content	Contenu de la page
++	Page number format	Format des numéros de page
++	Pages to read	Pages à lire
++	Picture	Image
++	Pictures	Images
++	Pin tab	Épingler l'onglet
++	Unpin tab	Désépingler l'onglet
++	{name} (pinned)	{name} (épinglé)
++	Recognizing text	Reconnaissance du texte
++	Redacted area	Zone biffée
++	Remove from group	Retirer du groupe
++	Replace it	Remplacer
++	Save changes to “{name}” before quitting?	Enregistrer les modifications de « {name} » avant de quitter ?
++	Saved signatures	Signatures enregistrées
++	Search for	Rechercher
++	Selected link	Lien sélectionné
++	Selected object	Objet sélectionné
++	Selected objects	Objets sélectionnés
++	Show tab numbers	Afficher les numéros d'onglet
++	Signature actions	Actions de signature
++	Signature photo	Photo de signature
++	Signature preview	Aperçu de la signature
++	Skip	Ignorer
++	Split by	Fractionner par
++	Straighten pages scanned sideways or upside down	Redresser les pages numérisées de côté ou à l'envers
++	Straighten skewed text lines	Redresser les lignes de texte inclinées
++	Supported files	Fichiers pris en charge
++	Tab group	Groupe d'onglets
++	Text box actions	Actions de la zone de texte
++	The image is marked for redaction. Apply it with Redact a PDF	L'image est marquée pour biffure. Appliquez-la avec Biffer un PDF
++	The page can't be previewed	Aperçu de la page impossible
++	The photo could not be read.	La photo n'a pas pu être lue.
++	The printer's paper sizes are still being read	Les formats de papier de l'imprimante sont en cours de lecture
++	There are no pages in that range	Aucune page dans cette plage
++	There is no document to print.	Aucun document à imprimer.
++	This document lists no layers to show.	Ce document ne contient aucun calque à afficher.
++	Toolbar	Barre d'outils
++	Validation	Validation
++	Working	En cours
++	{list} and {last}	{list} et {last}
++	{name}: Click to collapse, right-click to edit	{name} : cliquez pour réduire, clic droit pour modifier
++	{name}: Click to expand	{name} : cliquez pour développer
+diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/about.rs
+index 38de8de..5c27ff8 100644
+--- a/crates/ui-egui/src/dialogs/about.rs
++++ b/crates/ui-egui/src/dialogs/about.rs
+@@ -19,7 +19,7 @@ const NOTICES: [&str; 3] = [include_str!("../../../../LICENSE-MIT"), include_str
+ 
+ /// What the About tab shows: ALOA PDF's name, blurb and version, the ALOA logo, and the support links.
+ fn info() -> AboutInfo {
+-    AboutInfo::new("ALOA PDF", tl!("PDF software supplied by ALOA INFORMATIQUE."), pdfcraft_engine::build_info::version())
++    AboutInfo::new("ALOA PDF", tl!("Read, edit and secure your PDFs — everything stays on your computer."), pdfcraft_engine::build_info::version())
+         .mark(AboutImage::svg("ALOA INFORMATIQUE", MARK))
+         .part_of(AboutImage::svg("ALOA INFORMATIQUE", LOGO).dark(LOGO_WHITE))
+         .links(pdfcraft_engine::links::LINKS.iter().map(|l| AboutLink::new(tl!(l.label).to_string(), l.url).icon(IconId::new(l.icon))))
+-- 
+2.43.0
+

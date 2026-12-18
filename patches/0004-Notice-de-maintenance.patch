@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ALOA build <technique@aloa-informatique.com>
+Date: Thu, 17 Dec 2026 17:07:20 +0100
+Subject: [PATCH] Notice de maintenance
+
+---
+ aloa/LISEZ-MOI.md   | 21 +++++++++++++++++++++
+ aloa/installeur.nsi |  9 +++++----
+ 2 files changed, 26 insertions(+), 4 deletions(-)
+ create mode 100644 aloa/LISEZ-MOI.md
+
+diff --git a/aloa/LISEZ-MOI.md b/aloa/LISEZ-MOI.md
+new file mode 100644
+index 0000000..5de182c
+--- /dev/null
++++ b/aloa/LISEZ-MOI.md
+@@ -0,0 +1,21 @@
++# ALOA PDF
++
++Version ALOA INFORMATIQUE de PdfCraft (base : version stable 0.23.1, licence MIT OR Apache-2.0).
++Support : technique@aloa-informatique.com
++
++## Ce qui change par rapport à l'original
++- nom, logo, icônes, liens, contact : ALOA ; réglages dans un dossier à part (`ALOA PDF`)
++- mises à jour automatiques retirées : elles installeraient le PdfCraft d'origine
++- onglets Contributeurs et Modèles retirés d'À propos (`vendor/craft-ui-patterns`)
++- textes français manquants ajoutés (`aloa/traductions-fr.tsv`)
++
++## À ne pas retirer
++`LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`, `ATTRIBUTION.*`, `licenses/`, et le dossier `LICENCES` de
++l'installeur : la licence impose de les joindre à chaque copie distribuée.
++
++## Passer à une nouvelle version
++1. Récupérer la version stable voulue de PdfCraft, puis `python3 aloa/rebrand.py textes .`
++2. Reporter le second commit ALOA (liens, À propos, mises à jour, logos).
++3. Cloner craft-i18n à la révision de `craft-i18n.rev`, puis `python3 aloa/rebrand.py langues ../craft-i18n`
++4. Compiler (`CRAFT_I18N_DIR`, `CRAFT_FONTS_DIR`, `cargo build --release -p pdfcraft -p pdfcraft-cli`).
++5. `makensis -DVERSION=x.y.z -DSTAGE=<dossier> -DSORTIE=<fichier.exe> aloa/installeur.nsi`
+diff --git a/aloa/installeur.nsi b/aloa/installeur.nsi
+index f4c1fac..5e769b8 100644
+--- a/aloa/installeur.nsi
++++ b/aloa/installeur.nsi
+@@ -18,12 +18,13 @@ VIAddVersionKey /LANG=1036 "FileDescription" "Installation d'ALOA PDF"
+ VIAddVersionKey /LANG=1036 "FileVersion" "${VERSION}"
+ VIAddVersionKey /LANG=1036 "ProductVersion" "${VERSION}"
+ VIAddVersionKey /LANG=1036 "LegalCopyright" "ALOA INFORMATIQUE"
+-!define MUI_ICON "${__FILEDIR__}/../assets/app-icon/pdfcraft.ico"
+-!define MUI_UNICON "${__FILEDIR__}/../assets/app-icon/pdfcraft.ico"
++!define MUI_ICON "../assets/app-icon/pdfcraft.ico"
++!define MUI_UNICON "../assets/app-icon/pdfcraft.ico"
+ !define MUI_HEADERIMAGE
+ !define MUI_HEADERIMAGE_RIGHT
+-!define MUI_HEADERIMAGE_BITMAP "${__FILEDIR__}/entete.bmp"
+-!define MUI_WELCOMEFINISHPAGE_BITMAP "${__FILEDIR__}/bandeau.bmp"
++!define MUI_HEADERIMAGE_BITMAP "entete.bmp"
++!define MUI_WELCOMEFINISHPAGE_BITMAP "bandeau.bmp"
++!define MUI_WELCOMEPAGE_TITLE "Installation d'ALOA PDF"
+ !define MUI_ABORTWARNING
+ !define MUI_FINISHPAGE_RUN "$INSTDIR\aloa-pdf.exe"
+ !define UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\ALOA PDF"
+-- 
+2.43.0
+

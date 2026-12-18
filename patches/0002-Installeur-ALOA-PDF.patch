@@ -1,0 +1,401 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ALOA build <technique@aloa-informatique.com>
+Date: Thu, 17 Dec 2026 15:48:18 +0100
+Subject: [PATCH] Installeur ALOA PDF
+
+---
+ aloa/bandeau.bmp              | Bin 0 -> 154542 bytes
+ aloa/entete.bmp               | Bin 0 -> 25818 bytes
+ aloa/installeur.nsi           | 167 ++++++++++++++++++++++++++++++++++
+ aloa/rebrand.py               |   4 +
+ apps/pdfcraft-cli/src/main.rs |   2 +-
+ 5 files changed, 172 insertions(+), 1 deletion(-)
+ create mode 100644 aloa/bandeau.bmp
+ create mode 100644 aloa/entete.bmp
+ create mode 100644 aloa/installeur.nsi
+
+diff --git a/aloa/bandeau.bmp b/aloa/bandeau.bmp
+new file mode 100644
+index 0000000000000000000000000000000000000000..da604239574976ab6d5dc77216c82014852c3f52
+GIT binary patch
+literal 154542
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/aloa/entete.bmp b/aloa/entete.bmp
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e97177cf77b640f419afacab6d7ac014fd56e8c
+GIT binary patch
+literal 25818
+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
+Cl6xHh
+
+literal 0
+HcmV?d00001
+
+diff --git a/aloa/installeur.nsi b/aloa/installeur.nsi
+new file mode 100644
+index 0000000..f4c1fac
+--- /dev/null
++++ b/aloa/installeur.nsi
+@@ -0,0 +1,167 @@
++; Installeur ALOA PDF, par utilisateur, sans droits administrateur.
++; makensis -DVERSION=0.23.1 -DSTAGE=<dossier> -DSORTIE=<fichier.exe> aloa/installeur.nsi
++Unicode true
++!include "MUI2.nsh"
++!include "x64.nsh"
++!include "FileFunc.nsh"
++Name "ALOA PDF"
++OutFile "${SORTIE}"
++InstallDir "$LOCALAPPDATA\Programs\ALOA INFORMATIQUE\ALOA PDF"
++InstallDirRegKey HKCU "Software\ALOA PDF" "InstallDir"
++RequestExecutionLevel user
++SetCompressor /SOLID lzma
++BrandingText "ALOA INFORMATIQUE - technique@aloa-informatique.com"
++VIProductVersion "${VERSION}.0"
++VIAddVersionKey /LANG=1036 "ProductName" "ALOA PDF"
++VIAddVersionKey /LANG=1036 "CompanyName" "ALOA INFORMATIQUE"
++VIAddVersionKey /LANG=1036 "FileDescription" "Installation d'ALOA PDF"
++VIAddVersionKey /LANG=1036 "FileVersion" "${VERSION}"
++VIAddVersionKey /LANG=1036 "ProductVersion" "${VERSION}"
++VIAddVersionKey /LANG=1036 "LegalCopyright" "ALOA INFORMATIQUE"
++!define MUI_ICON "${__FILEDIR__}/../assets/app-icon/pdfcraft.ico"
++!define MUI_UNICON "${__FILEDIR__}/../assets/app-icon/pdfcraft.ico"
++!define MUI_HEADERIMAGE
++!define MUI_HEADERIMAGE_RIGHT
++!define MUI_HEADERIMAGE_BITMAP "${__FILEDIR__}/entete.bmp"
++!define MUI_WELCOMEFINISHPAGE_BITMAP "${__FILEDIR__}/bandeau.bmp"
++!define MUI_ABORTWARNING
++!define MUI_FINISHPAGE_RUN "$INSTDIR\aloa-pdf.exe"
++!define UNINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\ALOA PDF"
++!define CLS "Software\Classes"
++!insertmacro MUI_PAGE_WELCOME
++!insertmacro MUI_PAGE_DIRECTORY
++!insertmacro MUI_PAGE_COMPONENTS
++!insertmacro MUI_PAGE_INSTFILES
++!insertmacro MUI_PAGE_FINISH
++!insertmacro MUI_UNPAGE_CONFIRM
++!insertmacro MUI_UNPAGE_INSTFILES
++!insertmacro MUI_LANGUAGE "French"
++
++Function .onInit
++  ${IfNot} ${RunningX64}
++    MessageBox MB_ICONSTOP "ALOA PDF nécessite Windows 64 bits." /SD IDOK
++    Abort
++  ${EndIf}
++FunctionEnd
++
++!macro FERMEE
++  ; L'exe ne se remplace pas tant que l'application tourne.
++  ${If} ${FileExists} "$INSTDIR\aloa-pdf.exe"
++    ClearErrors
++    FileOpen $0 "$INSTDIR\aloa-pdf.exe" a
++    ${If} ${Errors}
++      MessageBox MB_ICONEXCLAMATION "ALOA PDF est ouvert. Enregistrez vos documents, fermez-le, puis relancez." /SD IDOK
++      SetErrorLevel 5
++      Quit
++    ${EndIf}
++    FileClose $0
++  ${EndIf}
++!macroend
++
++!macro MENU_IMAGE EXT
++  WriteRegStr HKCU "${CLS}\SystemFileAssociations\${EXT}\shell\AloaPDF.CreatePdf" "" "Créer un PDF avec ALOA PDF"
++  WriteRegStr HKCU "${CLS}\SystemFileAssociations\${EXT}\shell\AloaPDF.CreatePdf" "Icon" '"$INSTDIR\aloa-pdf.exe",0'
++  WriteRegStr HKCU "${CLS}\SystemFileAssociations\${EXT}\shell\AloaPDF.CreatePdf" "MultiSelectModel" "Single"
++  WriteRegStr HKCU "${CLS}\SystemFileAssociations\${EXT}\shell\AloaPDF.CreatePdf\command" "" '"$INSTDIR\aloa-pdf.exe" --create-images "%1"'
++!macroend
++!macro SANS_MENU_IMAGE EXT
++  DeleteRegKey HKCU "${CLS}\SystemFileAssociations\${EXT}\shell\AloaPDF.CreatePdf"
++!macroend
++!macro IMAGES M
++  !insertmacro ${M} ".png"
++  !insertmacro ${M} ".jpg"
++  !insertmacro ${M} ".jpeg"
++  !insertmacro ${M} ".tif"
++  !insertmacro ${M} ".tiff"
++  !insertmacro ${M} ".bmp"
++!macroend
++
++Section "ALOA PDF" SecMain
++  SectionIn RO
++  !insertmacro FERMEE
++  SetOutPath "$INSTDIR"
++  File /r "${STAGE}/*"
++  WriteUninstaller "$INSTDIR\desinstaller.exe"
++  CreateShortCut "$SMPROGRAMS\ALOA PDF.lnk" "$INSTDIR\aloa-pdf.exe"
++  WriteRegStr HKCU "Software\ALOA PDF" "InstallDir" "$INSTDIR"
++  ; Proposé dans « Ouvrir avec » et dans les applications par défaut, sans rien imposer.
++  WriteRegStr HKCU "${CLS}\AloaPDF.Document" "" "Document PDF"
++  WriteRegStr HKCU "${CLS}\AloaPDF.Document" "TypeOverlay" ""
++  WriteRegStr HKCU "${CLS}\AloaPDF.Document\DefaultIcon" "" '"$INSTDIR\aloa-pdf.exe",-2'
++  WriteRegStr HKCU "${CLS}\AloaPDF.Document\shell\open\command" "" '"$INSTDIR\aloa-pdf.exe" "%1"'
++  WriteRegStr HKCU "${CLS}\.pdf\OpenWithProgids" "AloaPDF.Document" ""
++  WriteRegStr HKCU "${CLS}\Applications\aloa-pdf.exe" "FriendlyAppName" "ALOA PDF"
++  WriteRegStr HKCU "${CLS}\Applications\aloa-pdf.exe\SupportedTypes" ".pdf" ""
++  WriteRegStr HKCU "${CLS}\Applications\aloa-pdf.exe\shell\open\command" "" '"$INSTDIR\aloa-pdf.exe" "%1"'
++  WriteRegStr HKCU "Software\ALOA PDF\Capabilities" "ApplicationName" "ALOA PDF"
++  WriteRegStr HKCU "Software\ALOA PDF\Capabilities" "ApplicationDescription" "Logiciel PDF proposé par ALOA INFORMATIQUE"
++  WriteRegStr HKCU "Software\ALOA PDF\Capabilities" "ApplicationIcon" "$INSTDIR\aloa-pdf.exe,0"
++  WriteRegStr HKCU "Software\ALOA PDF\Capabilities\FileAssociations" ".pdf" "AloaPDF.Document"
++  WriteRegStr HKCU "Software\RegisteredApplications" "ALOA PDF" "Software\ALOA PDF\Capabilities"
++  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\aloa-pdf.exe" "" "$INSTDIR\aloa-pdf.exe"
++  ; Applications installées
++  WriteRegStr HKCU "${UNINST}" "DisplayName" "ALOA PDF"
++  WriteRegStr HKCU "${UNINST}" "DisplayVersion" "${VERSION}"
++  WriteRegStr HKCU "${UNINST}" "Publisher" "ALOA INFORMATIQUE"
++  WriteRegStr HKCU "${UNINST}" "DisplayIcon" "$INSTDIR\aloa-pdf.exe"
++  WriteRegStr HKCU "${UNINST}" "URLInfoAbout" "https://aloa-informatique.com/"
++  WriteRegStr HKCU "${UNINST}" "HelpLink" "mailto:technique@aloa-informatique.com"
++  WriteRegStr HKCU "${UNINST}" "Contact" "technique@aloa-informatique.com"
++  WriteRegStr HKCU "${UNINST}" "InstallLocation" "$INSTDIR"
++  WriteRegStr HKCU "${UNINST}" "UninstallString" '"$INSTDIR\desinstaller.exe"'
++  WriteRegStr HKCU "${UNINST}" "QuietUninstallString" '"$INSTDIR\desinstaller.exe" /S'
++  WriteRegDWORD HKCU "${UNINST}" "NoModify" 1
++  WriteRegDWORD HKCU "${UNINST}" "NoRepair" 1
++  ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
++  IntFmt $0 "0x%08X" $0
++  WriteRegDWORD HKCU "${UNINST}" "EstimatedSize" "$0"
++SectionEnd
++
++Section "Raccourci sur le Bureau" SecBureau
++  CreateShortCut "$DESKTOP\ALOA PDF.lnk" "$INSTDIR\aloa-pdf.exe"
++SectionEnd
++
++Section "Menus du clic droit" SecMenus
++  WriteRegStr HKCU "${CLS}\SystemFileAssociations\.pdf\shell\AloaPDF.Edit" "" "Modifier avec ALOA PDF"
++  WriteRegStr HKCU "${CLS}\SystemFileAssociations\.pdf\shell\AloaPDF.Edit" "Icon" '"$INSTDIR\aloa-pdf.exe",0'
++  WriteRegStr HKCU "${CLS}\SystemFileAssociations\.pdf\shell\AloaPDF.Edit" "MultiSelectModel" "Document"
++  WriteRegStr HKCU "${CLS}\SystemFileAssociations\.pdf\shell\AloaPDF.Edit\command" "" '"$INSTDIR\aloa-pdf.exe" "%1"'
++  WriteRegStr HKCU "${CLS}\SystemFileAssociations\.pdf\shell\AloaPDF.Combine" "" "Combiner dans ALOA PDF"
++  WriteRegStr HKCU "${CLS}\SystemFileAssociations\.pdf\shell\AloaPDF.Combine" "Icon" '"$INSTDIR\aloa-pdf.exe",0'
++  WriteRegStr HKCU "${CLS}\SystemFileAssociations\.pdf\shell\AloaPDF.Combine" "MultiSelectModel" "Document"
++  WriteRegStr HKCU "${CLS}\SystemFileAssociations\.pdf\shell\AloaPDF.Combine\command" "" '"$INSTDIR\aloa-pdf.exe" --combine "%1"'
++  !insertmacro IMAGES MENU_IMAGE
++SectionEnd
++
++Section "-Actualiser"
++  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, i 0, i 0)'
++SectionEnd
++
++Section "Uninstall"
++  !insertmacro FERMEE
++  ; Seulement ce que l'installeur a posé : jamais le dossier entier, l'utilisateur a pu le choisir.
++  Delete "$INSTDIR\aloa-pdf.exe"
++  Delete "$INSTDIR\aloa-pdf-cli.exe"
++  Delete "$INSTDIR\models\ATTRIBUTION.txt"
++  Delete "$INSTDIR\models\text-*.onnx"
++  Delete "$INSTDIR\models\text-*.onnx.LICENCE.txt"
++  RMDir "$INSTDIR\models"
++  Delete "$INSTDIR\LICENCES\*.txt"
++  RMDir "$INSTDIR\LICENCES"
++  Delete "$INSTDIR\desinstaller.exe"
++  RMDir "$INSTDIR"
++  RMDir "$LOCALAPPDATA\Programs\ALOA INFORMATIQUE"
++  Delete "$SMPROGRAMS\ALOA PDF.lnk"
++  Delete "$DESKTOP\ALOA PDF.lnk"
++  DeleteRegKey HKCU "${CLS}\AloaPDF.Document"
++  DeleteRegValue HKCU "${CLS}\.pdf\OpenWithProgids" "AloaPDF.Document"
++  DeleteRegKey HKCU "${CLS}\Applications\aloa-pdf.exe"
++  DeleteRegKey HKCU "${CLS}\SystemFileAssociations\.pdf\shell\AloaPDF.Edit"
++  DeleteRegKey HKCU "${CLS}\SystemFileAssociations\.pdf\shell\AloaPDF.Combine"
++  !insertmacro IMAGES SANS_MENU_IMAGE
++  DeleteRegValue HKCU "Software\RegisteredApplications" "ALOA PDF"
++  DeleteRegKey HKCU "Software\ALOA PDF"
++  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\App Paths\aloa-pdf.exe"
++  DeleteRegKey HKCU "${UNINST}"
++  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, i 0, i 0)'
++SectionEnd
+diff --git a/aloa/rebrand.py b/aloa/rebrand.py
+index 8124ff3..6b8dde1 100644
+--- a/aloa/rebrand.py
++++ b/aloa/rebrand.py
+@@ -42,6 +42,10 @@ NOUVEAUX = {
+     "Support": "Support",
+     "Email ALOA technical support at {mail}.": "Écrivez au support technique ALOA : {mail}.",
+     "Open-source notices": "Mentions open source",
++    "Files you open in ALOA PDF appear here": "Les fichiers que vous ouvrez dans ALOA PDF apparaissent ici",
++    "Only web (http, https) and email addresses open, and ALOA PDF asks first, as for other links.": "Seules les adresses web (http, https) et e-mail s'ouvrent, et ALOA PDF demande d'abord confirmation, comme pour les autres liens.",
++    "ALOA PDF's checks now find no problems for {level}. This is not a validator result. Save to keep the changes.": "Les contrôles d'ALOA PDF ne trouvent plus de problème pour {level}. Ce n'est pas le résultat d'un validateur. Enregistrez pour conserver les modifications.",
++    "ALOA PDF's checks found no problems for {level}. This is not a validator result.": "Les contrôles d'ALOA PDF n'ont trouvé aucun problème pour {level}. Ce n'est pas le résultat d'un validateur.",
+   }
+ }
+ RETIRES = re.compile(r"ArtCraft|Discord")
+diff --git a/apps/pdfcraft-cli/src/main.rs b/apps/pdfcraft-cli/src/main.rs
+index f1a1a09..04e67b5 100644
+--- a/apps/pdfcraft-cli/src/main.rs
++++ b/apps/pdfcraft-cli/src/main.rs
+@@ -94,7 +94,7 @@ aloa-pdf-cli run    --script steps.json [--root DIR] [--report]
+     "\
+ aloa-pdf-cli ui     --control PORT (--control-token-file FILE | --control-token TOKEN) <method> [key=value …] [--out shot.png]
+                                                            drive a running app started with --control PORT
+-help and feedback: https://discord.gg/artcraft"
++support: technique@aloa-informatique.com"
+ );
+ 
+ fn main() -> ExitCode {
+-- 
+2.43.0
+

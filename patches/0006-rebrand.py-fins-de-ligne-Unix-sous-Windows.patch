@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ALOA build <technique@aloa-informatique.com>
+Date: Fri, 18 Dec 2026 12:55:40 +0100
+Subject: [PATCH] rebrand.py : fins de ligne Unix sous Windows
+
+---
+ aloa/rebrand.py | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/aloa/rebrand.py b/aloa/rebrand.py
+index dd7bc25..29e1f33 100644
+--- a/aloa/rebrand.py
++++ b/aloa/rebrand.py
+@@ -18,7 +18,7 @@ def textes(racine):
+     for f in sortie:
+         if not f.endswith(".rs") or f.endswith("profile_root.rs"):   # profile_root : canal Nightly, jamais compile ici
+             continue
+-        p = pathlib.Path(racine, f); src = p.read_text(encoding="utf8"); out = []
++        p = pathlib.Path(racine, f); src = open(p, encoding="utf8", newline="").read(); out = []
+         for l in src.split("\n"):
+             if l.lstrip().startswith("//"):
+                 out.append(l); continue
+@@ -29,7 +29,7 @@ def textes(racine):
+             n = n.replace('"PdfCraftData"', '"ALOA PDF Data"')
+             out.append(n)
+         new = "\n".join(out)
+-        if new != src: p.write_text(new, encoding="utf8")
++        if new != src: p.write_text(new, encoding="utf8", newline="")
+ 
+ # Textes nouveaux, absents des catalogues d'origine.
+ NOUVEAUX = {
+@@ -59,7 +59,7 @@ def langues(racine):
+             p = d / nom
+             if not p.exists(): continue
+             ls = []
+-            for l in p.read_text(encoding="utf8").split("\n"):
++            for l in open(p, encoding="utf8", newline="").read().split("\n"):
+                 if l.startswith("#"): ls.append(l); continue
+                 if RETIRES.search(l): continue
+                 n = ligne(l)
+@@ -73,7 +73,7 @@ def langues(racine):
+                 deja = {x.split("\t")[1] for x in ls if x.count("\t") >= 2}
+                 while ls and not ls[-1]: ls.pop()
+                 ls += [f"\t{k}\t{v}" for k, v in NOUVEAUX.get(d.name, {}).items() if k not in deja] + [""]
+-            p.write_text("\n".join(ls), encoding="utf8")
++            p.write_text("\n".join(ls), encoding="utf8", newline="")
+ 
+ if __name__ == "__main__":
+     {"textes": textes, "langues": langues}[sys.argv[1]](sys.argv[2])
+-- 
+2.43.0
+
