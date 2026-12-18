@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ALOA build <technique@aloa-informatique.com>
+Date: Fri, 18 Dec 2026 15:52:46 +0100
+Subject: [PATCH] =?UTF-8?q?Installeur=20:=20s=C3=A9parateur=20Windows=20po?=
+ =?UTF-8?q?ur=20les=20fichiers?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ aloa/installeur.nsi | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/aloa/installeur.nsi b/aloa/installeur.nsi
+index 8f7ec70..29560b0 100644
+--- a/aloa/installeur.nsi
++++ b/aloa/installeur.nsi
+@@ -92,7 +92,7 @@ Section "ALOA PDF" SecMain
+   SectionIn RO
+   !insertmacro FERMEE
+   SetOutPath "$INSTDIR"
+-  File /r "${STAGE}/*"
++  File /r "${STAGE}\*"
+   WriteUninstaller "$INSTDIR\desinstaller.exe"
+   CreateShortCut "$SMPROGRAMS\ALOA PDF.lnk" "$INSTDIR\aloa-pdf.exe"
+   WriteRegStr HKCU "Software\ALOA PDF" "InstallDir" "$INSTDIR"
+-- 
+2.43.0
+

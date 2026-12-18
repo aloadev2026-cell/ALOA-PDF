@@ -132,6 +132,12 @@ jobs:
           rustup show active-toolchain || rustup toolchain install stable --profile minimal
           rustc --version
 
+      - name: Cache de compilation
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src
+          shared-key: aloa-pdf-windows
+
       - name: Compiler
         shell: bash
         env:
