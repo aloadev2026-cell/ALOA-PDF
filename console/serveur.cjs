@@ -1,40 +1,59 @@
-// Console des licences ALOA PDF, installée sur le serveur d'ALOA.
+// Console des licences ALOA PDF, installée sur un serveur Windows d'ALOA (aloa-console-licences.exe).
 // Sert la page (index.html) et relaie ses demandes à Supabase avec la clé secrète, qui ne quitte pas ce serveur.
 // Ne répond qu'aux adresses du réseau local, et demande un identifiant et un mot de passe.
 //
-// Variables d'environnement :
-//   SUPABASE_URL           https://<projet>.supabase.co                       (obligatoire)
-//   SUPABASE_SECRET_KEY    clé secrète du projet (sb_secret_…)                (obligatoire)
-//   CONSOLE_MOT_DE_PASSE   mot de passe de la console                         (obligatoire)
-//   CONSOLE_UTILISATEUR    identifiant de la console                          (défaut : aloa)
-//   PORT                   port d'écoute dans le conteneur                    (défaut : 8080)
-import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
-import { timingSafeEqual, createHash } from "node:crypto";
-import { BlockList, isIP } from "node:net";
+// Réglages : C:\ProgramData\ALOA\Console licences\config.json (écrit par installer.ps1), ou variables d'environnement :
+//   { "supabase_url": "https://<projet>.supabase.co", "supabase_secret_key": "sb_secret_…",
+//     "utilisateur": "aloa", "mot_de_passe": "…", "port": 8085 }
+"use strict";
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const { timingSafeEqual, createHash } = require("node:crypto");
+const { BlockList, isIP } = require("node:net");
 
-const env = (n, defaut) => {
-  const v = process.env[n] ?? defaut;
-  if (v === undefined || v === "") { console.error(`Variable ${n} manquante.`); process.exit(1); }
-  return v;
+const DOSSIER = process.env.ALOA_CONSOLE_DOSSIER
+  || path.join(process.env.ProgramData || process.env.PROGRAMDATA || "C:\\ProgramData", "ALOA", "Console licences");
+const JOURNAL = path.join(DOSSIER, "console.log");
+function noter(...m) {
+  const ligne = `${new Date().toISOString()} ${m.join(" ")}`;
+  console.log(ligne);
+  try {
+    if (fs.existsSync(JOURNAL) && fs.statSync(JOURNAL).size > 5e6) fs.renameSync(JOURNAL, JOURNAL + ".1");
+    fs.appendFileSync(JOURNAL, ligne + "\r\n");
+  } catch { /* dossier absent : journal à l'écran seulement */ }
+}
+
+let fichier = {};
+try { fichier = JSON.parse(fs.readFileSync(path.join(DOSSIER, "config.json"), "utf8").replace(/^\uFEFF/, "")); }
+catch (e) { if (e.code !== "ENOENT") { noter("config.json illisible :", e.message); process.exit(1); } }
+const reglage = (cle, env, defaut) => {
+  const v = process.env[env] ?? fichier[cle] ?? defaut;
+  if (v === undefined || v === "") { noter(`Réglage manquant : ${cle} (config.json) ou ${env}.`); process.exit(1); }
+  return String(v);
 };
-const SUPABASE_URL = env("SUPABASE_URL").replace(/\/+$/, "");
-const CLE = env("SUPABASE_SECRET_KEY");
-const UTILISATEUR = env("CONSOLE_UTILISATEUR", "aloa");
-const MOT_DE_PASSE = env("CONSOLE_MOT_DE_PASSE");
-const PORT = Number(env("PORT", "8080"));
-const PAGE = readFileSync(new URL("./index.html", import.meta.url));
+const SUPABASE_URL = reglage("supabase_url", "SUPABASE_URL", "https://jueydqsdhcjofoclrjjw.supabase.co").replace(/\/+$/, "");
+const CLE = reglage("supabase_secret_key", "SUPABASE_SECRET_KEY");
+const UTILISATEUR = reglage("utilisateur", "CONSOLE_UTILISATEUR", "aloa");
+const MOT_DE_PASSE = reglage("mot_de_passe", "CONSOLE_MOT_DE_PASSE");
+const PORT = Number(reglage("port", "PORT", 8085));
 
-// Réseaux locaux : RFC 1918, boucle locale, IPv6 locales.
+function page() {
+  try { const sea = require("node:sea"); if (sea.isSea()) return Buffer.from(sea.getAsset("index.html")); } catch { /* lancé avec node */ }
+  return fs.readFileSync(path.join(__dirname, "index.html"));
+}
+const PAGE = page();
+
+// Réseaux locaux : RFC 1918, boucle locale, liens locaux, IPv6 locales.
 const locaux = new BlockList();
 for (const [a, n] of [["10.0.0.0", 8], ["172.16.0.0", 12], ["192.168.0.0", 16], ["127.0.0.0", 8], ["169.254.0.0", 16]]) locaux.addSubnet(a, n, "ipv4");
 for (const [a, n] of [["::1", 128], ["fc00::", 7], ["fe80::", 10]]) locaux.addSubnet(a, n, "ipv6");
 const estLocale = (ip) => {
-  ip = (ip || "").trim().replace(/^::ffff:(?=\d+\.)/, "");
+  ip = (ip || "").trim().replace(/^::ffff:(?=\d+\.)/, "").replace(/%.*$/, "");
   const t = isIP(ip);
   return t !== 0 && locaux.check(ip, t === 4 ? "ipv4" : "ipv6");
 };
-// Derrière Caddy (lui-même sur le réseau local), l'adresse du navigateur est dans X-Forwarded-For : toutes doivent être locales.
+// Derrière un proxy du réseau local (IIS…), l'adresse du navigateur est dans X-Forwarded-For : toutes doivent être locales.
 const toutesLocales = (req) =>
   estLocale(req.socket.remoteAddress) && (req.headers["x-forwarded-for"] || "").split(",").filter((x) => x.trim()).every(estLocale);
 
@@ -45,12 +64,7 @@ const autorise = (req) => {
   return !!m && timingSafeEqual(empreinte(Buffer.from(m[1], "base64").toString("utf8")), ATTENDU);
 };
 
-const ENTETES = {
-  "X-Content-Type-Options": "nosniff",
-  "X-Frame-Options": "DENY",
-  "Referrer-Policy": "no-referrer",
-  "Cache-Control": "no-store",
-};
+const ENTETES = { "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "Cache-Control": "no-store" };
 const repondre = (res, statut, corps, type = "application/json; charset=utf-8") => {
   res.writeHead(statut, { ...ENTETES, "Content-Type": type });
   res.end(typeof corps === "string" || Buffer.isBuffer(corps) ? corps : JSON.stringify(corps));
@@ -75,11 +89,11 @@ async function appelerBase(action) {
   return corps;
 }
 
-createServer(async (req, res) => {
+const serveur = http.createServer(async (req, res) => {
   try {
     const chemin = new URL(req.url, "http://x").pathname;
     if (chemin === "/sante") return repondre(res, 200, { ok: true });
-    if (!toutesLocales(req)) return repondre(res, 403, { message: "Console accessible uniquement depuis le réseau local d'ALOA." });
+    if (!toutesLocales(req)) { noter("refusé (hors réseau local)", req.socket.remoteAddress); return repondre(res, 403, { message: "Console accessible uniquement depuis le réseau local d'ALOA." }); }
     if (!autorise(req)) {
       res.writeHead(401, { ...ENTETES, "WWW-Authenticate": 'Basic realm="Licences ALOA PDF", charset="UTF-8"', "Content-Type": "text/plain; charset=utf-8" });
       return res.end("Identifiant requis.");
@@ -90,11 +104,13 @@ createServer(async (req, res) => {
       try { action = await lireCorps(req); } catch { return repondre(res, 400, { message: "Requête invalide." }); }
       if (!action || typeof action !== "object" || typeof action.action !== "string") return repondre(res, 400, { message: "Requête invalide." });
       try { return repondre(res, 200, await appelerBase(action)); }
-      catch (e) { console.error(new Date().toISOString(), action.action, e.message); return repondre(res, e.statut || 502, { message: e.message }); }
+      catch (e) { noter("erreur", action.action, e.message); return repondre(res, e.statut || 502, { message: e.message }); }
     }
     return repondre(res, 404, { message: "Introuvable." });
   } catch (e) {
-    console.error(e);
+    noter("erreur", e && e.stack || e);
     if (!res.headersSent) repondre(res, 500, { message: "Erreur du serveur de la console." });
   }
-}).listen(PORT, () => console.log(`Console des licences ALOA PDF sur le port ${PORT}`));
+});
+serveur.on("error", (e) => { noter("Impossible d'écouter sur le port", PORT, ":", e.message); process.exit(1); });
+serveur.listen(PORT, () => noter(`Console des licences ALOA PDF démarrée sur le port ${PORT}`));

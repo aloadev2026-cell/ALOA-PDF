@@ -1,0 +1,31 @@
+CONSOLE DES LICENCES ALOA PDF - SERVEUR WINDOWS
+================================================
+
+Contenu
+  aloa-console-licences.exe   la console (programme autonome, rien d'autre a installer)
+  installer.ps1               installation ou mise a jour
+  desinstaller.ps1            desinstallation
+
+Installation (5 minutes)
+  1. Copier ce dossier sur le serveur Windows.
+  2. Clic droit sur le menu Demarrer > Terminal (administrateur) ou Windows PowerShell (administrateur).
+  3. Aller dans le dossier, puis lancer :
+       powershell -ExecutionPolicy Bypass -File .\installer.ps1
+  4. Saisir la cle secrete Supabase (Project Settings > API Keys > Secret keys),
+     puis un identifiant et un mot de passe pour la console.
+
+Ce que fait l'installation
+  - copie la console dans C:\Program Files\ALOA\Console licences
+  - range les reglages dans C:\ProgramData\ALOA\Console licences\config.json,
+    lisible seulement par SYSTEM et les administrateurs
+  - ouvre le port (8085 par defaut) dans le pare-feu, pour les adresses du reseau local seulement
+  - cree la tache planifiee "ALOA - Console licences" : demarrage avec Windows, relance si elle s'arrete
+
+Acces
+  http://NOM-DU-SERVEUR:8085 depuis un poste du reseau ALOA. Hors du reseau, la console refuse l'acces.
+  Pour une adresse plus simple (http://licences:8085 ou http://licences.<domaine>:8085) : ajouter dans le
+  DNS du reseau (Gestionnaire DNS du serveur, ou la box) un enregistrement A "licences" vers l'IP du serveur.
+  Avec -Port 80, plus besoin de ":8085" dans l'adresse (si IIS n'utilise pas deja ce port).
+
+Mise a jour : relancer installer.ps1 avec le nouveau aloa-console-licences.exe (les reglages sont gardes).
+Changer le mot de passe : relancer installer.ps1 et repondre "n" a "Les garder ?".

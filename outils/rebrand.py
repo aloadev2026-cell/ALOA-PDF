@@ -35,6 +35,7 @@ def textes(racine):
 NOUVEAUX = {
   "fr": {
     "Contact ALOA technical support": "Contacter le support technique ALOA",
+    "Support address copied: {mail}. If no email window opens, paste it into your email software.": "Adresse du support copiée : {mail}. Si aucune fenêtre de message ne s'ouvre, collez-la dans votre messagerie.",
     "ALOA INFORMATIQUE website": "Site web d'ALOA INFORMATIQUE",
     "PDF software supplied by ALOA INFORMATIQUE.": "Logiciel PDF proposé par ALOA INFORMATIQUE.",
     "Read, edit and secure your PDFs — everything stays on your computer.": "Lisez, modifiez et sécurisez vos PDF : tout reste sur votre ordinateur.",

@@ -11,7 +11,7 @@ avec licence par poste et mises à jour automatiques. Support : technique@aloa-i
 | `outils/` | `rebrand.py` (textes et traductions), `preparer.py` (fichiers de l'installeur et licences), `regenerer-patchs.sh` |
 | `.github/workflows/aloa-pdf.yml` | Chaque jour : nouvelle version PdfCraft ? → marque ALOA → compilation Windows → installeur → brouillon sur le serveur |
 | `supabase/` | Base des licences (`migrations/`) et fonction `licence` (activation, contrôle, lien de mise à jour) |
-| `console/` | La console admin : `index.html` (page), `serveur.mjs` + `Dockerfile` + `docker-compose.yml` (installation sur le serveur ALOA, réseau local uniquement) |
+| `console/` | La console admin : `index.html` (page), `serveur.cjs` et `windows/` (installation sur le serveur Windows d'ALOA, réseau local uniquement) |
 
 ## Fonctionnement
 
@@ -33,12 +33,14 @@ avec licence par poste et mises à jour automatiques. Support : technique@aloa-i
 2. Signature (facultatif) : `WINDOWS_CERTIFICATE` + `WINDOWS_CERTIFICATE_PASSWORD`, ou les six secrets
    `AZURE_*` d'Azure Artifact Signing. Sans eux, l'installeur n'est pas signé.
 
-## Console sur le serveur ALOA (réseau local)
+## Console sur le serveur Windows d'ALOA (réseau local)
 
-Portainer → *Stacks* → *Add stack* → *Repository* : URL `https://github.com/aloadev2026-cell/ALOA-PDF`,
-*Compose path* `console/docker-compose.yml`, puis les variables `SUPABASE_SECRET_KEY` et `CONSOLE_MOT_DE_PASSE`
-(et au besoin `PORT_CONSOLE`, 8085 par défaut). La console répond sur `http://<serveur>:8085`, seulement aux
-adresses du réseau local, avec l'identifiant `aloa`. Pour un nom (`licences.aloa.lan`), voir `console/Caddyfile.exemple`.
+`outils/console-windows.sh` fabrique `console/windows/aloa-console-licences.exe` (Node.js embarqué, rien à
+installer). Copier le dossier `console/windows` sur le serveur, puis dans PowerShell en administrateur :
+`powershell -ExecutionPolicy Bypass -File .\installer.ps1`. La console démarre avec Windows (tâche planifiée),
+répond sur `http://<serveur>:8085` aux seules adresses du réseau local, et demande un identifiant et un mot de
+passe. La clé secrète Supabase reste dans `C:\ProgramData\ALOA\Console licences` (SYSTEM et administrateurs).
+La base des licences reste sur Supabase : les postes des clients doivent pouvoir la joindre depuis Internet.
 
 ## Reprendre un patch qui ne s'applique plus
 
