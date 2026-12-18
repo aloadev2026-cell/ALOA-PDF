@@ -1,14 +1,14 @@
 # ALOA PDF : chaque jour, regarde si PdfCraft a sorti une version. Si oui, réapplique la marque ALOA
 # (outils/rebrand.py puis patches/*.patch), compile pour Windows, fabrique l'installeur, le signe
-# si un certificat est configuré, et le dépose en BROUILLON sur le serveur de licences. On le publie
-# ensuite depuis la console, après l'avoir essayé.
+# si un certificat est configuré, le met dans les Releases de ce dépôt (public) et l'inscrit en
+# BROUILLON sur le serveur de licences. On le publie aux clients depuis la console, après l'avoir essayé.
 #
 # Si les patchs ALOA ne s'appliquent plus sur la nouvelle version, rien n'est publié : une issue
 # « Mise à jour PdfCraft … à reprendre » est ouverte.
 #
 # Secrets du dépôt (Settings > Secrets and variables > Actions) :
-#   SUPABASE_URL          https://<projet>.supabase.co
-#   SUPABASE_SECRET_KEY   clé secrète (sb_secret_…) ou service_role du projet
+#   SUPABASE_URL          https://<projet>.supabase.co          } facultatifs : sans eux, la version est dans les
+#   SUPABASE_SECRET_KEY   clé secrète (sb_secret_…) du projet    } Releases mais doit être inscrite à la main
 #   Facultatifs, pour signer : WINDOWS_CERTIFICATE + WINDOWS_CERTIFICATE_PASSWORD, ou les six AZURE_*
 #   (Azure Artifact Signing) : AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET,
 #   AZURE_SIGNING_ENDPOINT, AZURE_SIGNING_ACCOUNT, AZURE_CERT_PROFILE.
@@ -65,7 +65,7 @@ jobs:
           [[ "$REVISION" =~ ^[0-9]+$ ]] || { echo "::error::révision invalide : $REVISION"; exit 1; }
           version="${tag#v}.${REVISION}"
           a_faire=true
-          if git rev-parse -q --verify "refs/tags/aloa-v$version" >/dev/null && [ "$FORCER" != "true" ]; then a_faire=false; fi
+          if git ls-remote --exit-code --tags origin "refs/tags/aloa-v$version" >/dev/null && [ "$FORCER" != "true" ]; then a_faire=false; fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "a_faire=$a_faire" >> "$GITHUB_OUTPUT"
@@ -120,7 +120,7 @@ jobs:
           git clone -q https://github.com/storytold/craft-i18n i18n
           git -C i18n checkout -q "$(cat src/craft-i18n.rev)"
           python aloa/outils/rebrand.py langues i18n
-          ref=$(grep -oP 'craft-fonts-ref:\s*\K[0-9a-f]{40}' src/.github/workflows/release.yml || true)
+          ref=$(cat src/.github/workflows/*.yml | sed -n 's/.*craft-fonts-ref: *\([0-9a-f]\{40\}\).*/\1/p' | head -1)
           git clone -q https://github.com/storytold/craft-fonts fonts
           [ -n "$ref" ] && git -C fonts checkout -q "$ref"
           echo "craft-fonts : ${ref:-main}" >> "$GITHUB_STEP_SUMMARY"
@@ -205,7 +205,24 @@ jobs:
           path: ${{ env.SORTIE }}
           retention-days: 30
 
-      - name: Déposer en brouillon sur le serveur de licences
+      - name: Publier dans les Releases du dépôt
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          fichier="ALOA-PDF-$ALOA_VERSION.exe"
+          cp "$(cygpath -u "$SORTIE")" "$fichier"
+          sha=$(sha256sum "$fichier" | cut -d' ' -f1)
+          gh release delete "aloa-v$ALOA_VERSION" -R "$GITHUB_REPOSITORY" --cleanup-tag -y 2>/dev/null || true
+          gh release create "aloa-v$ALOA_VERSION" "$fichier" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+            --title "ALOA PDF $ALOA_VERSION" \
+            --notes "Basée sur PdfCraft $TAG. SHA-256 : $sha. Proposée aux postes sous licence une fois publiée depuis la console."
+          echo "URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/aloa-v$ALOA_VERSION/$fichier" >> "$GITHUB_ENV"
+          echo "SHA=$sha" >> "$GITHUB_ENV"
+          echo "TAILLE=$(stat -c %s "$fichier")" >> "$GITHUB_ENV"
+
+      - name: Inscrire en brouillon sur le serveur de licences
         shell: bash
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -213,26 +230,13 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$SUPABASE_URL" ] || [ -z "$CLE" ]; then
-            echo "::error::Secrets SUPABASE_URL et SUPABASE_SECRET_KEY absents : l'installeur est seulement dans les artefacts du run."
-            exit 1
+            echo "::warning::Secrets SUPABASE_URL / SUPABASE_SECRET_KEY absents : version publiée dans les Releases mais pas inscrite sur le serveur de licences."
+            echo "À inscrire : version $ALOA_VERSION, $URL, SHA-256 $SHA, $TAILLE octets" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
-          fichier="ALOA-PDF-$ALOA_VERSION.exe"
-          sha=$(sha256sum "$SORTIE" | cut -d' ' -f1)
-          taille=$(stat -c %s "$SORTIE")
           entetes=(-H "apikey: $CLE")
           case "$CLE" in eyJ*) entetes+=(-H "Authorization: Bearer $CLE");; esac
-          curl -fsS -X POST "$SUPABASE_URL/storage/v1/object/versions/$fichier" "${entetes[@]}" \
-            -H "x-upsert: true" -H "Content-Type: application/vnd.microsoft.portable-executable" --data-binary @"$SORTIE" >/dev/null
-          notes="Basée sur PdfCraft $TAG"
           curl -fsS -X POST "$SUPABASE_URL/rest/v1/rpc/aloa_nouvelle_version" "${entetes[@]}" -H "Content-Type: application/json" \
-            -d "$(jq -n --arg v "$ALOA_VERSION" --arg f "$fichier" --arg s "$sha" --argjson t "$taille" --arg b "$TAG" --arg n "$notes" \
+            -d "$(jq -n --arg v "$ALOA_VERSION" --arg f "$URL" --arg s "$SHA" --argjson t "$TAILLE" --arg b "$TAG" --arg n "Basée sur PdfCraft $TAG" \
               '{p_version:$v,p_fichier:$f,p_sha256:$s,p_taille:$t,p_base:$b,p_notes:$n}')" >/dev/null
-          echo "ALOA PDF $ALOA_VERSION déposée en brouillon ($((taille/1048576)) Mo). Publiez-la depuis la console." >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Marquer la version comme faite
-        shell: bash
-        run: |
-          cd aloa
-          git config user.name "ALOA build"; git config user.email "technique@aloa-informatique.com"
-          git tag -f "aloa-v$ALOA_VERSION" -m "ALOA PDF $ALOA_VERSION (PdfCraft $TAG)"
-          git push -f origin "aloa-v$ALOA_VERSION"
+          echo "ALOA PDF $ALOA_VERSION inscrite en brouillon ($((TAILLE/1048576)) Mo). Publiez-la depuis la console." >> "$GITHUB_STEP_SUMMARY"

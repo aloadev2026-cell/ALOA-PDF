@@ -650,6 +650,14 @@ form.grille .large{grid-column:1/-1}
 fieldset.nouveau-client{border:1.5px dashed var(--violet);border-radius:12px;padding:12px 16px 16px;margin:0}
 fieldset.nouveau-client legend{font-weight:700;color:var(--violet-t);padding:0 6px}
 .haut .logo{height:44px;width:auto}
+.cliquable{cursor:pointer}.cliquable:hover td{background:var(--fond)}
+.lien{background:none;border:0;padding:0;font-weight:700;color:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--bord);text-underline-offset:3px}
+.lien:hover{color:var(--violet-t)}
+.fiche{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 20px;margin-bottom:14px}
+td>.detail{max-width:calc(100vw - 2*clamp(16px,4vw,40px) - 24px)}
+table.postes th{white-space:nowrap}
+.detail a{color:var(--violet-t)}
+.evts{margin:0;padding-left:18px;font-size:14px}
 .carte{background:var(--fond);border-radius:14px;padding:22px;margin:18px 0;max-width:900px}
 .grande-cle{font:800 clamp(20px,4vw,30px)/1.2 ui-monospace,Consolas,monospace;color:var(--violet-t);letter-spacing:.02em;overflow-wrap:anywhere}
 .avis{border-left:4px solid var(--rouge);padding:10px 14px;background:var(--fond);border-radius:6px;margin:0 0 16px}
@@ -775,7 +783,7 @@ const ilya = d => {
   if (m < 1440) return 'il y a ' + Math.round(m / 60) + ' h';
   return 'il y a ' + Math.round(m / 1440) + ' j';
 };
-let mcp = null, E = null, ouverte = null;
+let mcp = null, E = null, ouverte = null, clientOuvert = null;
 
 const ONGLETS = [['licences', 'Licences'], ['nouvelle', 'Nouvelle licence'], ['clients', 'Clients'], ['versions', 'Mises à jour'], ['journal', 'Journal']];
 $('#onglets').innerHTML = ONGLETS.map(([id, t]) => `<button role="tab" id="o-${id}" aria-controls="v-${id}" data-aller="${id}">${t}</button>`).join('');
@@ -819,7 +827,16 @@ function lignes(res) {
   return JSON.parse(t.trim());
 }
 
+// Deux façons de joindre la base : le connecteur Claude (page ouverte dans claude.ai), ou le petit serveur
+// de la console installée chez ALOA (serveur.mjs), qui garde la clé secrète et répond sur « api ».
+const LOCALE = typeof window.claude === 'undefined';
 async function sql(action) {
+  if (LOCALE) {
+    const r = await fetch(new URL('api', location.origin + location.pathname), {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(action)});
+    const corps = await r.json().catch(() => null);
+    if (!r.ok) throw Object.assign(new Error((corps && corps.message) || 'erreur ' + r.status), {code: r.status >= 500 ? 'local' : 'tool_error'});
+    return corps;
+  }
   if (!mcp) throw new Error('connecteur indisponible');
   const q = JSON.stringify(action).replace(/'/g, "''");
   const res = await mcp.callTool(SERVEUR, 'execute_sql', {query: `select aloa.console('${q}'::jsonb) as r`});
@@ -873,6 +890,7 @@ function etatLicence(l) {
   return ['Active', 'p-ok', 'active'];
 }
 
+const NOMS = {activation: 'Activation', reactivation: 'Réactivation', controle: 'Contrôle', refus: 'Refus', creation: 'Création', prolongation: 'Prolongation', modification: 'Modification', liberation: 'Poste libéré'};
 function rendre() {
   const clients = new Map(E.clients.map(c => [c.id, c]));
   const actives = E.licences.filter(l => ['active', 'bientot'].includes(etatLicence(l)[2]));
@@ -901,7 +919,7 @@ function rendre() {
     const [txt, cls, e] = etatLicence(l);
     const detail = ouverte === l.id ? `<tr class="ouvert"><td colspan="7">${detailLicence(l)}</td></tr>` : '';
     return `<tr class="${ouverte === l.id ? 'ouvert' : ''}">
-      <td><b>${esc(c.nom)}</b>${l.note ? `<div class="doux">${esc(l.note)}</div>` : ''}</td>
+      <td><button class="lien" data-act="voir-fiche" data-id="${esc(l.client_id)}">${esc(c.nom)}</button>${l.note ? `<div class="doux">${esc(l.note)}</div>` : ''}</td>
       <td><span class="cle">${esc(l.cle)}</span></td>
       <td>${l.postes_actifs} / ${l.postes}</td>
       <td>${date(l.expire_le)}</td>
@@ -919,12 +937,13 @@ function rendre() {
   $('#t-clients tbody').innerHTML = E.clients.length ? E.clients.map(c => {
     const ls = E.licences.filter(l => l.client_id === c.id);
     const act = ls.filter(l => ['active', 'bientot'].includes(etatLicence(l)[2]));
-    return `<tr><td><b>${esc(c.nom)}</b>${c.notes ? `<div class="doux">${esc(c.notes)}</div>` : ''}</td>
+    const o = clientOuvert === c.id;
+    return `<tr class="cliquable ${o ? 'ouvert' : ''}" data-act="fiche" data-id="${c.id}" aria-expanded="${o}"><td><b>${o ? '▾' : '▸'} ${esc(c.nom)}</b>${c.notes ? `<div class="doux">${esc(c.notes)}</div>` : ''}</td>
       <td>${esc(c.contact || '')}${c.email ? `<div class="doux">${esc(c.email)}</div>` : ''}${c.telephone ? `<div class="doux">${esc(c.telephone)}</div>` : ''}</td>
       <td>${act.length} active(s) / ${ls.length}</td>
       <td>${act.reduce((n, l) => n + l.postes_actifs, 0)}</td>
       <td>${euros(act.reduce((n, l) => n + Number(l.prix_mensuel) * l.postes, 0))}</td>
-      <td><div class="actions"><button class="bouton mini" data-act="voir-client" data-id="${c.id}">Licences</button><button class="bouton leger mini" data-act="nouvelle-pour" data-id="${c.id}">+ Licence</button><button class="bouton leger mini" data-act="client" data-id="${c.id}">Modifier</button></div></td></tr>`;
+      <td><div class="actions"><button class="bouton mini" data-act="voir-client" data-id="${c.id}">Licences</button><button class="bouton leger mini" data-act="nouvelle-pour" data-id="${c.id}">+ Licence</button><button class="bouton leger mini" data-act="client" data-id="${c.id}">Modifier</button></div></td></tr>${o ? `<tr class="ouvert"><td colspan="6">${ficheClient(c)}</td></tr>` : ''}`;
   }).join('') : '<tr><td colspan="6"><div class="vide">Aucun client.</div></td></tr>';
 
   // Versions
@@ -941,7 +960,6 @@ function rendre() {
 
   // Journal
   const licences = new Map(E.licences.map(l => [l.id, l]));
-  const NOMS = {activation: 'Activation', reactivation: 'Réactivation', controle: 'Contrôle', refus: 'Refus', creation: 'Création', prolongation: 'Prolongation', modification: 'Modification', liberation: 'Poste libéré'};
   $('#t-journal tbody').innerHTML = E.journal.length ? E.journal.map(j => {
     const l = licences.get(j.licence_id), c = l && clients.get(l.client_id);
     return `<tr><td>${dateHeure(j.le)}</td><td>${esc(c ? c.nom : '—')}</td><td>${esc(j.poste || '')}</td>
@@ -955,12 +973,7 @@ function detailLicence(l) {
   const [, , e] = etatLicence(l);
   return `<div class="detail">
     <h3>Postes</h3>
-    ${ps.length ? `<table><thead><tr><th>Poste</th><th>Version</th><th>Activé le</th><th>Vu</th><th></th></tr></thead><tbody>${ps.map(p => `<tr>
-      <td>${esc(p.nom || 'Poste')}<div class="doux">${esc(p.systeme || '')}${p.ip ? ' · ' + esc(p.ip) : ''}</div></td>
-      <td>${esc(p.version || '—')}</td><td>${date(p.active_le)}</td>
-      <td>${p.libere_le ? 'libéré le ' + date(p.libere_le) : ilya(p.vu_le)}</td>
-      <td>${p.libere_le ? '' : `<button class="bouton leger mini" data-act="liberer" data-id="${p.id}" data-nom="${esc(p.nom || 'ce poste')}">Libérer</button>`}</td></tr>`).join('')}</tbody></table>`
-      : '<p class="doux">Aucun poste activé avec cette clé.</p>'}
+    ${tablePostes(ps, false)}
     <h3 style="margin-top:16px">Licence</h3>
     <div class="actions">
       <label class="doux">Postes <input type="number" min="1" max="500" value="${l.postes}" id="ml-postes-${l.id}" style="width:90px"></label>
@@ -975,6 +988,42 @@ function detailLicence(l) {
       ${e !== 'revoquee' ? `<button class="bouton danger mini" data-act="statut" data-id="${l.id}" data-statut="revoquee">Résilier</button>` : ''}
     </div>
     <p class="doux">Une licence suspendue, résiliée ou expirée bloque ses postes au prochain contrôle (au plus tard 12 h si le poste est en ligne, 7 jours s'il est hors ligne).</p>
+  </div>`;
+}
+
+function tablePostes(ps, avecCle) {
+  if (!ps.length) return `<p class="doux">${avecCle ? 'Aucun poste activé pour ce client.' : 'Aucun poste activé avec cette clé.'}</p>`;
+  const cles = new Map(E.licences.map(l => [l.id, l.cle]));
+  return `<div class="scroll"><table class="postes"><thead><tr><th>Poste</th>${avecCle ? '<th>Licence</th>' : ''}<th>Système</th><th>Adresse IP</th><th>Version</th><th>Activé le</th><th>Dernier contrôle</th><th>État</th><th></th></tr></thead><tbody>${ps.map(p => `<tr>
+      <td><b>${esc(p.nom || 'Poste')}</b><div class="doux cle" title="Empreinte du poste">${esc(p.empreinte || '')}</div></td>
+      ${avecCle ? `<td><span class="cle">${esc(cles.get(p.licence_id) || '')}</span></td>` : ''}
+      <td>${esc(p.systeme || '—')}</td><td>${esc(p.ip || '—')}</td><td>${esc(p.version || '—')}</td>
+      <td>${dateHeure(p.active_le)}</td>
+      <td>${p.libere_le ? '—' : `${dateHeure(p.vu_le)}<div class="doux">${ilya(p.vu_le)}</div>`}</td>
+      <td>${p.libere_le ? `<span class="pastille p-doux">Libéré le ${date(p.libere_le)}</span>` : '<span class="pastille p-ok">Actif</span>'}</td>
+      <td>${p.libere_le ? '' : `<button class="bouton leger mini" data-act="liberer" data-id="${p.id}" data-nom="${esc(p.nom || 'ce poste')}">Libérer</button>`}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function ficheClient(c) {
+  const ls = E.licences.filter(l => l.client_id === c.id);
+  const ids = new Set(ls.map(l => l.id));
+  const ps = E.postes.filter(p => ids.has(p.licence_id))
+    .sort((a, b) => (a.libere_le ? 1 : 0) - (b.libere_le ? 1 : 0) || String(b.vu_le || '').localeCompare(String(a.vu_le || '')));
+  const evts = E.journal.filter(j => ids.has(j.licence_id)).slice(0, 8);
+  return `<div class="detail">
+    <div class="fiche">
+      <div><span class="doux">Contact</span><br>${esc(c.contact || '—')}</div>
+      <div><span class="doux">E-mail</span><br>${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : '—'}</div>
+      <div><span class="doux">Téléphone</span><br>${esc(c.telephone || '—')}</div>
+      <div><span class="doux">Client depuis</span><br>${date(c.cree_le)}</div>
+    </div>
+    <h3>Licences</h3>
+    ${ls.length ? `<div class="scroll"><table><thead><tr><th>Clé</th><th>Postes</th><th>Fin</th><th>Statut</th><th>€ / mois HT</th></tr></thead><tbody>${ls.map(l => { const [t, cl] = etatLicence(l); return `<tr>
+      <td><span class="cle">${esc(l.cle)}</span>${l.note ? `<div class="doux">${esc(l.note)}</div>` : ''}</td><td>${l.postes_actifs} / ${l.postes}</td><td>${date(l.expire_le)}</td>
+      <td><span class="pastille ${cl}">${t}</span></td><td>${euros(Number(l.prix_mensuel) * l.postes)}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="doux">Aucune licence.</p>'}
+    <h3 style="margin-top:16px">Postes</h3>
+    ${tablePostes(ps, ls.length > 1)}
+    ${evts.length ? `<h3 style="margin-top:16px">Dernière activité</h3><ul class="evts">${evts.map(j => `<li><span class="doux">${dateHeure(j.le)}</span> · ${esc(NOMS[j.evenement] || j.evenement)}${j.poste ? ' · ' + esc(j.poste) : ''}${j.detail ? ` <span class="doux">(${esc(j.detail)})</span>` : ''}</li>`).join('')}</ul>` : ''}
   </div>`;
 }
 
@@ -1006,6 +1055,8 @@ document.addEventListener('click', async e => {
   const id = b.dataset.id, act = b.dataset.act;
   if (act === 'copier') return copier(b.dataset.cle, b);
   if (act === 'ouvrir') { ouverte = ouverte === id ? null : id; return rendre(); }
+  if (act === 'voir-fiche') { clientOuvert = id; aller('clients'); rendre(); const r = document.querySelector(`#t-clients tr[data-id="${id}"]`); if (r) r.scrollIntoView({block: 'start', behavior: 'smooth'}); return; }
+  if (act === 'fiche') { if (e.target.closest('button,a')) return; clientOuvert = clientOuvert === id ? null : id; return rendre(); }
   if (act === 'prolonger') return agir({action: 'prolonger', id, mois: 1});
   if (act === 'client') return ouvrirClient(E.clients.find(c => c.id === id));
   if (act === 'liberer') {
@@ -1143,8 +1194,8 @@ addEventListener('claude:export', ev => {
 });
 
 (async () => {
-  try { mcp = await claude.use('mcp'); } catch { mcp = null; }
-  if (!mcp) { statut('Connecteur indisponible'); avis('Cette console a besoin du connecteur « ' + SERVEUR + ' » de Claude. Ouvrez-la depuis claude.ai avec ce connecteur connecté.'); return; }
+  if (!LOCALE) { try { mcp = await claude.use('mcp'); } catch { mcp = null; } }
+  if (!LOCALE && !mcp) { statut('Connecteur indisponible'); avis('Cette console a besoin du connecteur « ' + SERVEUR + ' » de Claude. Ouvrez-la depuis claude.ai avec ce connecteur connecté.'); return; }
   charger();
   setInterval(() => { if (document.visibilityState === 'visible') charger(); }, 120000);
 })();

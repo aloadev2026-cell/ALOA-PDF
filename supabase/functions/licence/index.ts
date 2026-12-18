@@ -34,6 +34,8 @@ async function signer(texte: string) {
 }
 
 async function lienTelechargement(fichier: string) {
+  // Installeur publié sur GitHub (dépôt public) : lien direct, l'intégrité est garantie par le SHA-256 signé.
+  if (/^https:\/\//.test(fichier)) return fichier;
   const r = await fetch(`${URL_PROJET}/storage/v1/object/sign/versions/${fichier.split("/").map(encodeURIComponent).join("/")}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${CLE_SERVICE}`, apikey: CLE_SERVICE, "Content-Type": "application/json" },

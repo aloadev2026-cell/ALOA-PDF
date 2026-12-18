@@ -1,0 +1,8 @@
+# À ajouter au Caddyfile du serveur. Le nom doit pointer vers le serveur dans le DNS local
+# (box, routeur ou serveur DNS d'ALOA) : il ne fonctionne donc que sur le réseau d'ALOA.
+http://licences.aloa.lan {
+	@externe not remote_ip private_ranges
+	abort @externe
+	reverse_proxy aloa-console-licences:8080
+	# Si Caddy n'est pas dans le même réseau Docker : reverse_proxy 127.0.0.1:8085
+}
