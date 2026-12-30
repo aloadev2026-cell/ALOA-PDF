@@ -11,7 +11,7 @@ Subject: [PATCH] Notice de maintenance
 
 diff --git a/aloa/LISEZ-MOI.md b/aloa/LISEZ-MOI.md
 new file mode 100644
-index 0000000..5de182c
+index 000000000..5de182c6e
 --- /dev/null
 +++ b/aloa/LISEZ-MOI.md
 @@ -0,0 +1,21 @@
@@ -37,7 +37,7 @@ index 0000000..5de182c
 +4. Compiler (`CRAFT_I18N_DIR`, `CRAFT_FONTS_DIR`, `cargo build --release -p pdfcraft -p pdfcraft-cli`).
 +5. `makensis -DVERSION=x.y.z -DSTAGE=<dossier> -DSORTIE=<fichier.exe> aloa/installeur.nsi`
 diff --git a/aloa/installeur.nsi b/aloa/installeur.nsi
-index f4c1fac..5e769b8 100644
+index f4c1fac5f..5e769b829 100644
 --- a/aloa/installeur.nsi
 +++ b/aloa/installeur.nsi
 @@ -18,12 +18,13 @@ VIAddVersionKey /LANG=1036 "FileDescription" "Installation d'ALOA PDF"

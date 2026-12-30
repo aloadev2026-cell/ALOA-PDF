@@ -12,7 +12,7 @@ Subject: [PATCH] Support : copier l'adresse quand la messagerie ne s'ouvre pas
  5 files changed, 36 insertions(+), 24 deletions(-)
 
 diff --git a/aloa/rebrand.py b/aloa/rebrand.py
-index 29e1f33..4aac26e 100644
+index 29e1f3330..4aac26ee4 100644
 --- a/aloa/rebrand.py
 +++ b/aloa/rebrand.py
 @@ -35,6 +35,7 @@ def textes(racine):
@@ -24,7 +24,7 @@ index 29e1f33..4aac26e 100644
      "PDF software supplied by ALOA INFORMATIQUE.": "Logiciel PDF proposé par ALOA INFORMATIQUE.",
      "Read, edit and secure your PDFs — everything stays on your computer.": "Lisez, modifiez et sécurisez vos PDF : tout reste sur votre ordinateur.",
 diff --git a/crates/ui-egui/src/chrome.rs b/crates/ui-egui/src/chrome.rs
-index 12534ca..645d7a4 100644
+index 12534ca3b..645d7a454 100644
 --- a/crates/ui-egui/src/chrome.rs
 +++ b/crates/ui-egui/src/chrome.rs
 @@ -99,7 +99,11 @@ fn title_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
@@ -41,7 +41,7 @@ index 12534ca..645d7a4 100644
              let theme_button = IconButton::command(IconId::new(theme_icon), ThemeChoice::NextMode.command()).label(theme_label.clone()).show(ui);
              let opener = theme_button.response().clone();
 diff --git a/crates/ui-egui/src/commands.rs b/crates/ui-egui/src/commands.rs
-index 3d6fc5a..2089801 100644
+index 91d22261a..995672bf7 100644
 --- a/crates/ui-egui/src/commands.rs
 +++ b/crates/ui-egui/src/commands.rs
 @@ -452,6 +452,16 @@ impl PdfCraftApp {
@@ -62,7 +62,7 @@ index 3d6fc5a..2089801 100644
                  if let Some(l) = pdfcraft_engine::links::for_command(link) {
                      self.open_url(l.url);
 diff --git a/crates/ui-egui/src/home.rs b/crates/ui-egui/src/home.rs
-index 6d5a41e..28d3441 100644
+index 6d5a41e37..28d344118 100644
 --- a/crates/ui-egui/src/home.rs
 +++ b/crates/ui-egui/src/home.rs
 @@ -161,28 +161,26 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
@@ -114,10 +114,10 @@ index 6d5a41e..28d3441 100644
              Stack::new().label(tl!("Recommended tools")).fill_width().surface(SurfaceKind::Raised).pad(Pad::Regular).show(ui, |ui, _| {
                  let _ = Text::new(tl!("Recommended tools").to_string()).role(TypeRole::Heading).show(ui);
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index 5268d6f..10224d7 100644
+index 29b2fece6..0a7580a09 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
-@@ -216,8 +216,7 @@ const SIGN: &[&str] = &[
+@@ -218,8 +218,7 @@ const SIGN: &[&str] = &[
      "sign.panel",
  ];
  const WINDOW: &[&str] = &["view.next_tab", "view.previous_tab"];

@@ -12,7 +12,7 @@ Content-Transfer-Encoding: 8bit
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/aloa/installeur.nsi b/aloa/installeur.nsi
-index 8f7ec70..29560b0 100644
+index 8f7ec7085..29560b05e 100644
 --- a/aloa/installeur.nsi
 +++ b/aloa/installeur.nsi
 @@ -92,7 +92,7 @@ Section "ALOA PDF" SecMain

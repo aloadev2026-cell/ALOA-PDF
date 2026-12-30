@@ -27,7 +27,7 @@ Subject: [PATCH] ALOA PDF : licence, activation, mises a jour ALOA
  create mode 100644 crates/aloa-licence/src/ui.rs
 
 diff --git a/Cargo.lock b/Cargo.lock
-index b9d50e4..3db76e1 100644
+index cf22da012..2d9cfdbb2 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -197,6 +197,23 @@ version = "0.2.21"
@@ -56,22 +56,22 @@ index b9d50e4..3db76e1 100644
  version = "0.0.2"
 @@ -6251,6 +6268,7 @@ dependencies = [
  name = "pdfcraft-cli"
- version = "0.23.1"
+ version = "0.23.2"
  dependencies = [
 + "aloa-licence",
   "base64 0.23.1",
   "craft",
   "craft-image-codecs",
-@@ -6672,6 +6690,7 @@ version = "0.23.1"
+@@ -6672,6 +6690,7 @@ version = "0.23.2"
  name = "pdfcraft-ui-egui"
- version = "0.23.1"
+ version = "0.23.2"
  dependencies = [
 + "aloa-licence",
   "arboard",
   "base64 0.23.1",
   "block2 0.6.2",
 diff --git a/aloa/installeur.nsi b/aloa/installeur.nsi
-index 5e769b8..8f7ec70 100644
+index 5e769b829..8f7ec7085 100644
 --- a/aloa/installeur.nsi
 +++ b/aloa/installeur.nsi
 @@ -4,6 +4,7 @@ Unicode true
@@ -932,7 +932,7 @@ HcmV?d00001
 
 diff --git a/aloa/serveur.json b/aloa/serveur.json
 new file mode 100644
-index 0000000..45a1044
+index 000000000..45a104452
 --- /dev/null
 +++ b/aloa/serveur.json
 @@ -0,0 +1,4 @@
@@ -941,7 +941,7 @@ index 0000000..45a1044
 +  "cle_publique": "52FGl42mqZ8L4Nr5ifZV85pVY/EFodZb8/oryBG0jt0="
 +}
 diff --git a/apps/pdfcraft-cli/Cargo.toml b/apps/pdfcraft-cli/Cargo.toml
-index 2cfba88..6f50e93 100644
+index 2cfba88f0..6f50e9300 100644
 --- a/apps/pdfcraft-cli/Cargo.toml
 +++ b/apps/pdfcraft-cli/Cargo.toml
 @@ -13,6 +13,7 @@ path = "src/main.rs"
@@ -953,7 +953,7 @@ index 2cfba88..6f50e93 100644
  serde_json = { workspace = true }
  pdfcraft-engine = { workspace = true }
 diff --git a/apps/pdfcraft-cli/src/main.rs b/apps/pdfcraft-cli/src/main.rs
-index 04e67b5..f080678 100644
+index 04e67b573..f08067870 100644
 --- a/apps/pdfcraft-cli/src/main.rs
 +++ b/apps/pdfcraft-cli/src/main.rs
 @@ -128,6 +128,13 @@ fn main() -> ExitCode {
@@ -972,7 +972,7 @@ index 04e67b5..f080678 100644
          None => Err(format!("usage:\n{USAGE}").into()),
 diff --git a/crates/aloa-licence/Cargo.toml b/crates/aloa-licence/Cargo.toml
 new file mode 100644
-index 0000000..f9f89e1
+index 000000000..f9f89e148
 --- /dev/null
 +++ b/crates/aloa-licence/Cargo.toml
 @@ -0,0 +1,30 @@
@@ -1008,7 +1008,7 @@ index 0000000..f9f89e1
 +winreg = "0.55"
 diff --git a/crates/aloa-licence/src/lib.rs b/crates/aloa-licence/src/lib.rs
 new file mode 100644
-index 0000000..21ff5b0
+index 000000000..21ff5b066
 --- /dev/null
 +++ b/crates/aloa-licence/src/lib.rs
 @@ -0,0 +1,406 @@
@@ -1420,7 +1420,7 @@ index 0000000..21ff5b0
 +}
 diff --git a/crates/aloa-licence/src/maj.rs b/crates/aloa-licence/src/maj.rs
 new file mode 100644
-index 0000000..f3990f0
+index 000000000..f3990f053
 --- /dev/null
 +++ b/crates/aloa-licence/src/maj.rs
 @@ -0,0 +1,125 @@
@@ -1551,7 +1551,7 @@ index 0000000..f3990f0
 +}
 diff --git a/crates/aloa-licence/src/ui.rs b/crates/aloa-licence/src/ui.rs
 new file mode 100644
-index 0000000..32380c4
+index 000000000..32380c448
 --- /dev/null
 +++ b/crates/aloa-licence/src/ui.rs
 @@ -0,0 +1,330 @@
@@ -1886,7 +1886,7 @@ index 0000000..32380c4
 +    });
 +}
 diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
-index eb9102e..7f1d24b 100644
+index eb9102eb2..7f1d24b4d 100644
 --- a/crates/ui-egui/Cargo.toml
 +++ b/crates/ui-egui/Cargo.toml
 @@ -57,6 +57,7 @@ unicode-bidi = "0.3"
@@ -1898,10 +1898,10 @@ index eb9102e..7f1d24b 100644
  # (`dialogs`) sit on rfd's blocking panels and threads, so they are native too; the web saves through the
  # platform's BrowserFiles (`editing/save.rs`).
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 78f13d5..adcfe13 100644
+index 4ad6b6a73..c6979aec1 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -718,6 +718,9 @@ impl eframe::App for PdfCraftApp {
+@@ -739,6 +739,9 @@ impl eframe::App for PdfCraftApp {
          if !crate::settings::is_nightly() {
              self.updater.start_pending_update();
          }
@@ -1911,7 +1911,7 @@ index 78f13d5..adcfe13 100644
          if let Some(at_exit) = self.at_exit.take() {
              at_exit();
          }
-@@ -730,6 +733,12 @@ impl eframe::App for PdfCraftApp {
+@@ -751,6 +754,12 @@ impl eframe::App for PdfCraftApp {
      /// every open tab, keeps running; see `frame_guard`.
      fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
          self.begin_logic();
@@ -1924,7 +1924,7 @@ index 78f13d5..adcfe13 100644
          #[cfg(not(target_arch = "wasm32"))]
          self.update_logic(ctx);
          self.guarded_frame(ctx, |app| app.logic_unguarded(ctx));
-@@ -748,6 +757,12 @@ impl eframe::App for PdfCraftApp {
+@@ -771,6 +780,12 @@ impl eframe::App for PdfCraftApp {
              panels.pump_with(&mut self.dialogs, Some(&*frame));
          }
          let ctx = ui.ctx().clone();

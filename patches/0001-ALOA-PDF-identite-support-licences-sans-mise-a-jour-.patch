@@ -17,8 +17,8 @@ Subject: [PATCH] ALOA PDF : identite, support, licences, sans mise a jour
  apps/pdfcraft/build.rs                        |    9 +-
  apps/pdfcraft/src/main.rs                     |   40 +-
  apps/pdfcraft/src/single_instance.rs          |    2 +-
- assets/aloa/aloa-logo-blanc.svg               |  560 ++++++
- assets/aloa/aloa-logo.svg                     |  560 ++++++
+ assets/aloa/aloa-logo-blanc.svg               |  560 +++++
+ assets/aloa/aloa-logo.svg                     |  560 +++++
  assets/aloa/aloa-mark.svg                     |  415 ++++
  .../128x128/apps/ai.storyteller.pdfcraft.png  |  Bin 17292 -> 5526 bytes
  .../16x16/apps/ai.storyteller.pdfcraft.png    |  Bin 723 -> 680 bytes
@@ -89,7 +89,7 @@ Subject: [PATCH] ALOA PDF : identite, support, licences, sans mise a jour
  .../patterns/form_dialogs/about/credits.rs    |  308 +++
  .../patterns/form_dialogs/about/stories.rs    |   98 +
  .../src/patterns/form_dialogs/color_choice.rs |   89 +
- .../src/patterns/form_dialogs/dialog.rs       | 1784 +++++++++++++++++
+ .../src/patterns/form_dialogs/dialog.rs       | 1793 +++++++++++++++++
  .../patterns/form_dialogs/dialog/stories.rs   |  230 +++
  .../src/patterns/form_dialogs/export.rs       |  589 ++++++
  .../patterns/form_dialogs/export/as_dialog.rs |  966 +++++++++
@@ -109,7 +109,7 @@ Subject: [PATCH] ALOA PDF : identite, support, licences, sans mise a jour
  .../patterns/form_dialogs/host_requests.rs    |  255 +++
  .../src/patterns/form_dialogs/list_manager.rs |  494 +++++
  .../form_dialogs/list_manager/stories.rs      |  126 ++
- .../src/patterns/form_dialogs/mod.rs          |  112 ++
+ .../src/patterns/form_dialogs/mod.rs          |  112 +
  .../form_dialogs/navigator_options.rs         |  149 ++
  .../form_dialogs/navigator_options/stories.rs |   13 +
  .../src/patterns/form_dialogs/new_document.rs |  907 +++++++++
@@ -128,7 +128,7 @@ Subject: [PATCH] ALOA PDF : identite, support, licences, sans mise a jour
  .../form_dialogs/pdf_export/stories.rs        |   26 +
  .../form_dialogs/pdf_export/summary.rs        |  310 +++
  .../patterns/form_dialogs/pdf_export/words.rs |  308 +++
- .../src/patterns/form_dialogs/preview.rs      |  813 ++++++++
+ .../src/patterns/form_dialogs/preview.rs      |  820 ++++++++
  .../patterns/form_dialogs/preview/stories.rs  |  103 +
  .../src/patterns/form_dialogs/properties.rs   |  221 ++
  .../form_dialogs/properties/stories.rs        |   73 +
@@ -197,11 +197,11 @@ Subject: [PATCH] ALOA PDF : identite, support, licences, sans mise a jour
  .../src/patterns/presets/named/stories.rs     |   63 +
  .../src/patterns/presets/panel_menu.rs        |  155 ++
  .../src/patterns/presets/picker.rs            |  710 +++++++
- .../src/patterns/presets/picker/stories.rs    |  112 ++
+ .../src/patterns/presets/picker/stories.rs    |  112 +
  .../src/patterns/presets/source.rs            |  208 ++
  .../src/patterns/presets/state.rs             |  154 ++
  .../src/patterns/presets/words.rs             |   50 +
- 196 files changed, 41368 insertions(+), 429 deletions(-)
+ 196 files changed, 41384 insertions(+), 429 deletions(-)
  create mode 100644 aloa/rebrand.py
  create mode 100644 assets/aloa/aloa-logo-blanc.svg
  create mode 100644 assets/aloa/aloa-logo.svg
@@ -352,19 +352,19 @@ Subject: [PATCH] ALOA PDF : identite, support, licences, sans mise a jour
  create mode 100644 vendor/craft-ui-patterns/src/patterns/presets/words.rs
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 0d374bf..b9d50e4 100644
+index 652cc3539..cf22da012 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -2390,7 +2390,6 @@ dependencies = [
  [[package]]
  name = "craft-ui-patterns"
  version = "0.1.0"
--source = "git+https://github.com/storytold/craft-libs?rev=c07d46d7d62e9fd1ca191501cdd93d9bed3d14ae#c07d46d7d62e9fd1ca191501cdd93d9bed3d14ae"
+-source = "git+https://github.com/storytold/craft-libs?rev=9888a585552d872ec94734daf064f96a0a25c41e#9888a585552d872ec94734daf064f96a0a25c41e"
  dependencies = [
   "craft-behavior",
   "craft-host",
 diff --git a/Cargo.toml b/Cargo.toml
-index d6620d1..4a58b69 100644
+index 68bdfce0a..ec17c35f8 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -181,6 +181,10 @@ tracked = ["egui", "eframe"]
@@ -376,10 +376,10 @@ index d6620d1..4a58b69 100644
 +craft-ui-patterns = { path = "vendor/craft-ui-patterns" }
 +
  [patch.crates-io]
- krilla = { git = "https://github.com/storytold/craft-libs", rev = "c07d46d7d62e9fd1ca191501cdd93d9bed3d14ae" }
- hayro = { git = "https://github.com/storytold/craft-libs", rev = "c07d46d7d62e9fd1ca191501cdd93d9bed3d14ae" }
+ krilla = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
+ hayro = { git = "https://github.com/storytold/craft-libs", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
 diff --git a/NOTICE b/NOTICE
-index 2c408b1..121076d 100644
+index 2c408b1a1..121076d78 100644
 --- a/NOTICE
 +++ b/NOTICE
 @@ -1,3 +1,10 @@
@@ -395,7 +395,7 @@ index 2c408b1..121076d 100644
  Licensed under the MIT License or the Apache License, Version 2.0, at your option
 diff --git a/aloa/rebrand.py b/aloa/rebrand.py
 new file mode 100644
-index 0000000..8124ff3
+index 000000000..8124ff364
 --- /dev/null
 +++ b/aloa/rebrand.py
 @@ -0,0 +1,71 @@
@@ -471,7 +471,7 @@ index 0000000..8124ff3
 +if __name__ == "__main__":
 +    {"textes": textes, "langues": langues}[sys.argv[1]](sys.argv[2])
 diff --git a/apps/pdfcraft-cli/Cargo.toml b/apps/pdfcraft-cli/Cargo.toml
-index cbc3151..2cfba88 100644
+index cbc315186..2cfba88f0 100644
 --- a/apps/pdfcraft-cli/Cargo.toml
 +++ b/apps/pdfcraft-cli/Cargo.toml
 @@ -6,7 +6,7 @@ edition.workspace = true
@@ -484,7 +484,7 @@ index cbc3151..2cfba88 100644
  
  [lints]
 diff --git a/apps/pdfcraft-cli/build.rs b/apps/pdfcraft-cli/build.rs
-index f739f51..ed63dfc 100644
+index f739f51b1..ed63dfcad 100644
 --- a/apps/pdfcraft-cli/build.rs
 +++ b/apps/pdfcraft-cli/build.rs
 @@ -28,7 +28,7 @@ fn main() {
@@ -497,7 +497,7 @@ index f739f51..ed63dfc 100644
          .set("InternalName", "aloa-pdf-cli");
      if let Err(e) = res.compile() {
 diff --git a/apps/pdfcraft-cli/src/main.rs b/apps/pdfcraft-cli/src/main.rs
-index 3d93920..f1a1a09 100644
+index 3d93920ae..f1a1a09f7 100644
 --- a/apps/pdfcraft-cli/src/main.rs
 +++ b/apps/pdfcraft-cli/src/main.rs
 @@ -197,8 +197,7 @@ fn stdout_line(line: std::fmt::Arguments<'_>) -> Result<(), CliError> {
@@ -512,7 +512,7 @@ index 3d93920..f1a1a09 100644
      Ok(())
  }
 diff --git a/apps/pdfcraft-cli/tests/it/version_resource.rs b/apps/pdfcraft-cli/tests/it/version_resource.rs
-index bf0bc88..83dcc8c 100644
+index bf0bc883b..83dcc8c62 100644
 --- a/apps/pdfcraft-cli/tests/it/version_resource.rs
 +++ b/apps/pdfcraft-cli/tests/it/version_resource.rs
 @@ -35,7 +35,7 @@ fn the_exe_has_version_info_with_the_package_version() {
@@ -525,7 +525,7 @@ index bf0bc88..83dcc8c 100644
          ("InternalName", "aloa-pdf-cli"),
          ("FileVersion", env!("CARGO_PKG_VERSION")),
 diff --git a/apps/pdfcraft/Cargo.toml b/apps/pdfcraft/Cargo.toml
-index 7337086..e954b77 100644
+index 733708686..e954b77f8 100644
 --- a/apps/pdfcraft/Cargo.toml
 +++ b/apps/pdfcraft/Cargo.toml
 @@ -5,6 +5,10 @@ version.workspace = true
@@ -540,7 +540,7 @@ index 7337086..e954b77 100644
  workspace = true
  
 diff --git a/apps/pdfcraft/build.rs b/apps/pdfcraft/build.rs
-index f3cc75b..5cb084d 100644
+index f3cc75b9d..5cb084d5b 100644
 --- a/apps/pdfcraft/build.rs
 +++ b/apps/pdfcraft/build.rs
 @@ -72,10 +72,11 @@ fn main() {
@@ -560,7 +560,7 @@ index f3cc75b..5cb084d 100644
          // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
          res.set("ProductVersion", &built_version);
 diff --git a/apps/pdfcraft/src/main.rs b/apps/pdfcraft/src/main.rs
-index ba55fda..d35aaa5 100644
+index 0ea69eae7..934c40239 100644
 --- a/apps/pdfcraft/src/main.rs
 +++ b/apps/pdfcraft/src/main.rs
 @@ -197,35 +197,6 @@ fn portable() -> bool {
@@ -621,8 +621,8 @@ index ba55fda..d35aaa5 100644
      // The log file stays in the data folder; opened after the arguments (so `--version` leaves
      // no file behind) and after the PrintCraft migration (which a fresh folder would block).
      // Records logged until now are written to it first.
-@@ -711,7 +674,8 @@ fn app_creator<'a>(
-             window_placement::restore(window);
+@@ -717,7 +680,8 @@ fn app_creator<'a>(
+             }));
              set_taskbar_icon(window);
          }
 -        app.set_startup_update_check(!is_nightly());
@@ -632,7 +632,7 @@ index ba55fda..d35aaa5 100644
          app.two_sided_source = Some(pdfcraft_ui_egui::system_two_sided());
          app.os_key_store_ids = cfg!(any(target_os = "macos", target_os = "windows"));
 diff --git a/apps/pdfcraft/src/single_instance.rs b/apps/pdfcraft/src/single_instance.rs
-index 1e5a292..0218b04 100644
+index 1e5a29271..0218b04a5 100644
 --- a/apps/pdfcraft/src/single_instance.rs
 +++ b/apps/pdfcraft/src/single_instance.rs
 @@ -201,7 +201,7 @@ fn socket_path(profile_root: Option<&std::path::Path>) -> Option<std::path::Path
@@ -646,7 +646,7 @@ index 1e5a292..0218b04 100644
  /// The socket's file name for a display (`WAYLAND_DISPLAY`, else `DISPLAY`): a launch opens its
 diff --git a/assets/aloa/aloa-logo-blanc.svg b/assets/aloa/aloa-logo-blanc.svg
 new file mode 100644
-index 0000000..91045bc
+index 000000000..91045bcc2
 --- /dev/null
 +++ b/assets/aloa/aloa-logo-blanc.svg
 @@ -0,0 +1,560 @@
@@ -1213,7 +1213,7 @@ index 0000000..91045bc
 \ No newline at end of file
 diff --git a/assets/aloa/aloa-logo.svg b/assets/aloa/aloa-logo.svg
 new file mode 100644
-index 0000000..499f6e1
+index 000000000..499f6e129
 --- /dev/null
 +++ b/assets/aloa/aloa-logo.svg
 @@ -0,0 +1,560 @@
@@ -1780,7 +1780,7 @@ index 0000000..499f6e1
 \ No newline at end of file
 diff --git a/assets/aloa/aloa-mark.svg b/assets/aloa/aloa-mark.svg
 new file mode 100644
-index 0000000..5e11520
+index 000000000..5e11520e5
 --- /dev/null
 +++ b/assets/aloa/aloa-mark.svg
 @@ -0,0 +1,415 @@
@@ -7603,7 +7603,7 @@ zq)*@MS_0+(2U?G1$9CN7Yt%8CBjZ`)Xzji&IjO^Xeg0QHd42x>0M8=bMC=}$lmGw#
 M07*qoM6N<$g8P8Lod5s;
 
 diff --git a/assets/app-icon/hicolor/scalable/apps/ai.storyteller.pdfcraft.svg b/assets/app-icon/hicolor/scalable/apps/ai.storyteller.pdfcraft.svg
-index 5a8017e..5e11520 100644
+index 5a8017ec4..5e11520e5 100644
 --- a/assets/app-icon/hicolor/scalable/apps/ai.storyteller.pdfcraft.svg
 +++ b/assets/app-icon/hicolor/scalable/apps/ai.storyteller.pdfcraft.svg
 @@ -1 +1,415 @@
@@ -8027,7 +8027,7 @@ index 5a8017e..5e11520 100644
 \ No newline at end of file
 diff --git a/assets/app-icon/nightly-provenance.json b/assets/app-icon/nightly-provenance.json
 deleted file mode 100644
-index 3ac24de..0000000
+index 3ac24defd..000000000
 --- a/assets/app-icon/nightly-provenance.json
 +++ /dev/null
 @@ -1,24 +0,0 @@
@@ -14838,7 +14838,7 @@ zXM&OYt!Ha^cvx(9Kc>7Gl@I{_WWUz}fb;)#81%oDt^et)=$S%tB9b=|X^H%QKM4Cj
 E02_2RWB>pF
 
 diff --git a/assets/app-icon/pdfcraft-document.svg b/assets/app-icon/pdfcraft-document.svg
-index b9d2fbf..b2f03eb 100644
+index b9d2fbf3c..b2f03eb8d 100644
 --- a/assets/app-icon/pdfcraft-document.svg
 +++ b/assets/app-icon/pdfcraft-document.svg
 @@ -2,12 +2,12 @@
@@ -40216,7 +40216,7 @@ z=C{35XmL(06K~xpyM9dFt4b{6*!(9rrlrc}CDIb~Dn(%P%Q=iTDG~mnt+k3EOpfw>
 okZB}x3`1*L?Em*3J0CGwvAs9Jd5{=1G&D3dWo<~6qDAQc03(+-Gynhq
 
 diff --git a/assets/app-icon/pdfcraft-small.svg b/assets/app-icon/pdfcraft-small.svg
-index a8d6517..5e11520 100644
+index a8d6517b5..5e11520e5 100644
 --- a/assets/app-icon/pdfcraft-small.svg
 +++ b/assets/app-icon/pdfcraft-small.svg
 @@ -1 +1,415 @@
@@ -58179,7 +58179,7 @@ z$#M}FF>>gLc1t_{87L^&934i7B3piKWEr$ys3-iX@IQ6`wt6ubRh9q%002ovPDHLk
 FV1h5ibFu&c
 
 diff --git a/assets/app-icon/pdfcraft.svg b/assets/app-icon/pdfcraft.svg
-index 5a8017e..5e11520 100644
+index 5a8017ec4..5e11520e5 100644
 --- a/assets/app-icon/pdfcraft.svg
 +++ b/assets/app-icon/pdfcraft.svg
 @@ -1 +1,415 @@
@@ -58602,7 +58602,7 @@ index 5a8017e..5e11520 100644
 +-2135 28 -2173 -3z"/></g></g></svg>
 \ No newline at end of file
 diff --git a/crates/automation/src/mcp.rs b/crates/automation/src/mcp.rs
-index 7e5cbf5..9eec470 100644
+index 7e5cbf532..9eec4703d 100644
 --- a/crates/automation/src/mcp.rs
 +++ b/crates/automation/src/mcp.rs
 @@ -136,7 +136,7 @@ impl McpServer {
@@ -58642,10 +58642,10 @@ index 7e5cbf5..9eec470 100644
          assert_eq!(replies[1]["error"]["code"], -32600);
          assert_eq!(replies[2], json!([{"jsonrpc": "2.0", "id": 2, "result": {}}]));
 diff --git a/crates/engine/src/commands.rs b/crates/engine/src/commands.rs
-index cbf9f9c..9a19f76 100644
+index d086be099..78c95f6d6 100644
 --- a/crates/engine/src/commands.rs
 +++ b/crates/engine/src/commands.rs
-@@ -450,11 +450,8 @@ pub const COMMANDS: &[CommandSpec] = &[
+@@ -465,11 +465,8 @@ pub const COMMANDS: &[CommandSpec] = &[
      c("prepress.hairlines", "Fix hairlines…", None, None, Modification, "minus"),
      c("page.properties", "Page properties…", PAGES, None, Modification, "info"),
      c("help.shortcuts", "Keyboard shortcuts", HELP, None, Nothing, "circle-help"),
@@ -58660,7 +58660,7 @@ index cbf9f9c..9a19f76 100644
  ];
  
 diff --git a/crates/engine/src/links.rs b/crates/engine/src/links.rs
-index ef0ee68..159efa1 100644
+index ef0ee68e4..159efa18c 100644
 --- a/crates/engine/src/links.rs
 +++ b/crates/engine/src/links.rs
 @@ -1,16 +1,15 @@
@@ -58703,7 +58703,7 @@ index ef0ee68..159efa1 100644
  
  pub fn for_command(id: &str) -> Option<&'static Link> {
 diff --git a/crates/engine/src/links/tests.rs b/crates/engine/src/links/tests.rs
-index fbd272d..cb38a16 100644
+index fbd272d03..cb38a16cc 100644
 --- a/crates/engine/src/links/tests.rs
 +++ b/crates/engine/src/links/tests.rs
 @@ -111,11 +111,10 @@ fn remote_document_paths_to_other_computers_and_devices_are_refused() {
@@ -58722,10 +58722,10 @@ index fbd272d..cb38a16 100644
      }
  }
 diff --git a/crates/ui-egui/src/app/settings.rs b/crates/ui-egui/src/app/settings.rs
-index a5485b6..58f7b4d 100644
+index 5f8436ea8..55e96dd1b 100644
 --- a/crates/ui-egui/src/app/settings.rs
 +++ b/crates/ui-egui/src/app/settings.rs
-@@ -255,7 +255,7 @@ pub struct PdfCraftSettings {
+@@ -256,7 +256,7 @@ pub struct PdfCraftSettings {
  }
  
  impl Settings for PdfCraftSettings {
@@ -58734,7 +58734,7 @@ index a5485b6..58f7b4d 100644
      const FOLDER_NAME: &'static str = "ALOA PDF";
      const SCHEMA_VERSION: u32 = 1;
      const PORTABLE_MARKERS: &'static [&'static str] = &["portable.txt", "ALOA PDF.portable"];
-@@ -366,10 +366,9 @@ fn legacy_folders(resolved: &craft::settings::Resolved) -> Vec<PathBuf> {
+@@ -367,10 +367,9 @@ fn legacy_folders(resolved: &craft::settings::Resolved) -> Vec<PathBuf> {
              .filter(|d| !d.is_empty())
              .map(PathBuf::from)
              .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")));
@@ -58747,7 +58747,7 @@ index a5485b6..58f7b4d 100644
  }
  
 diff --git a/crates/ui-egui/src/brand.rs b/crates/ui-egui/src/brand.rs
-index ff05745..a3b50b2 100644
+index ff05745af..a3b50b226 100644
 --- a/crates/ui-egui/src/brand.rs
 +++ b/crates/ui-egui/src/brand.rs
 @@ -1,13 +1,11 @@
@@ -58769,7 +58769,7 @@ index ff05745..a3b50b2 100644
 +    let _ = Picture::svg("ALOA INFORMATIQUE".to_string(), MARK).extent(size).show(ui);
  }
 diff --git a/crates/ui-egui/src/chrome.rs b/crates/ui-egui/src/chrome.rs
-index babb1ef..12534ca 100644
+index babb1ef5d..12534ca3b 100644
 --- a/crates/ui-egui/src/chrome.rs
 +++ b/crates/ui-egui/src/chrome.rs
 @@ -99,7 +99,7 @@ fn title_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
@@ -58782,10 +58782,10 @@ index babb1ef..12534ca 100644
              let theme_button = IconButton::command(IconId::new(theme_icon), ThemeChoice::NextMode.command()).label(theme_label.clone()).show(ui);
              let opener = theme_button.response().clone();
 diff --git a/crates/ui-egui/src/commands.rs b/crates/ui-egui/src/commands.rs
-index 9cb58b9..3d6fc5a 100644
+index 76729bd30..91d22261a 100644
 --- a/crates/ui-egui/src/commands.rs
 +++ b/crates/ui-egui/src/commands.rs
-@@ -475,7 +475,6 @@ impl PdfCraftApp {
+@@ -476,7 +476,6 @@ impl PdfCraftApp {
              "optimize.reduce" => self.reduce_file_size(ctx),
              "help.shortcuts" => self.open_shortcuts(ctx),
              "help.about" => self.open_about(craft::ui::patterns::form_dialogs::AboutTab::default()),
@@ -58794,7 +58794,7 @@ index 9cb58b9..3d6fc5a 100644
          }
          Some(true)
 diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/about.rs
-index 4109300..38de8de 100644
+index 4109300d9..38de8de18 100644
 --- a/crates/ui-egui/src/dialogs/about.rs
 +++ b/crates/ui-egui/src/dialogs/about.rs
 @@ -1,37 +1,46 @@
@@ -58876,10 +58876,10 @@ index 4109300..38de8de 100644
          assert_eq!(info.links.len(), pdfcraft_engine::links::LINKS.len());
          for (shown, expected) in info.links.iter().zip(pdfcraft_engine::links::LINKS) {
 diff --git a/crates/ui-egui/src/dialogs/preferences.rs b/crates/ui-egui/src/dialogs/preferences.rs
-index 359d5aa..72ba0f3 100644
+index 4e756c29c..96508ce57 100644
 --- a/crates/ui-egui/src/dialogs/preferences.rs
 +++ b/crates/ui-egui/src/dialogs/preferences.rs
-@@ -725,7 +725,6 @@ impl Prefs<'_> {
+@@ -726,7 +726,6 @@ impl Prefs<'_> {
                  RowKind::Bool(d.restore_last_view),
              ));
              rows.push(RowSpec::new("general.reload", tl!("Reload documents when their files change on disk"), RowKind::Bool(d.reload_changed_files)));
@@ -58888,7 +58888,7 @@ index 359d5aa..72ba0f3 100644
          rows.push(RowSpec::new("general.secured_notice", tl!("Show a notice when a document is secured"), RowKind::Bool(d.show_secured_notice)));
          #[cfg(not(target_arch = "wasm32"))]
 diff --git a/crates/ui-egui/src/home.rs b/crates/ui-egui/src/home.rs
-index 2b83e27..6d5a41e 100644
+index 2b83e2744..6d5a41e37 100644
 --- a/crates/ui-egui/src/home.rs
 +++ b/crates/ui-egui/src/home.rs
 @@ -159,22 +159,22 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
@@ -58920,7 +58920,7 @@ index 2b83e27..6d5a41e 100644
                                  if clicked(&Button::new(label.to_string()).variant(variant).icon(IconId::new(link.icon)).show(ui)) {
                                      asked.borrow_mut().push(Asked::Link(link.command));
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 90adb9a..55fd9b3 100644
+index fce62f57c..b15304198 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -90,7 +90,6 @@ pub use workflows::ocr_verify::{OcrVerify, Phase};
@@ -58932,10 +58932,10 @@ index 90adb9a..55fd9b3 100644
  mod frame_guard;
  mod hooks;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index 7e2f893..5268d6f 100644
+index 6b4c16d92..29b2fece6 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
-@@ -217,7 +217,7 @@ const SIGN: &[&str] = &[
+@@ -219,7 +219,7 @@ const SIGN: &[&str] = &[
  ];
  const WINDOW: &[&str] = &["view.next_tab", "view.previous_tab"];
  const HELP: &[&str] =
@@ -58945,7 +58945,7 @@ index 7e2f893..5268d6f 100644
  /// Where the menu bar lists command `id`: the English titles of its menu and submenu, top menu first,
  /// as [`MenuBar`] builds them. The shortcuts window groups its rows by them. `None` for a command
 diff --git a/crates/ui-egui/src/persist/recovery.rs b/crates/ui-egui/src/persist/recovery.rs
-index bd50628..b801886 100644
+index bd5062899..b801886f1 100644
 --- a/crates/ui-egui/src/persist/recovery.rs
 +++ b/crates/ui-egui/src/persist/recovery.rs
 @@ -55,7 +55,7 @@ pub(crate) fn prepare_platform_recovery_dir() -> Option<PathBuf> {
@@ -58958,7 +58958,7 @@ index bd50628..b801886 100644
          let _ = adopt_legacy_recovery(&legacy, &dir);
      }
 diff --git a/crates/ui-egui/src/platform/updates.rs b/crates/ui-egui/src/platform/updates.rs
-index 1a86331..b2060d0 100644
+index 1a863319d..b2060d084 100644
 --- a/crates/ui-egui/src/platform/updates.rs
 +++ b/crates/ui-egui/src/platform/updates.rs
 @@ -13,7 +13,7 @@ use craft::update::updater::{Action, Status};
@@ -59002,7 +59002,7 @@ index 1a86331..b2060d0 100644
              CheckChoice::Download => self.open_url(RELEASES_PAGE),
              CheckChoice::RestartToUpdate if clean => self.updater.restart_to_update(),
 diff --git a/crates/ui-egui/tests/it/links.rs b/crates/ui-egui/tests/it/links.rs
-index 8d821fd..2773e38 100644
+index 8d821fdb3..2773e3861 100644
 --- a/crates/ui-egui/tests/it/links.rs
 +++ b/crates/ui-egui/tests/it/links.rs
 @@ -22,12 +22,12 @@ fn harness(setup: impl FnOnce(&mut PdfCraftApp) + 'static) -> Harness<'static, P
@@ -59047,10 +59047,10 @@ index 8d821fd..2773e38 100644
 +    assert!(h.query_by_label("Models").is_none());
  }
 diff --git a/crates/ui-egui/tests/it/ui.rs b/crates/ui-egui/tests/it/ui.rs
-index e6327d4..598eb7c 100644
+index 1c7f6d269..750549740 100644
 --- a/crates/ui-egui/tests/it/ui.rs
 +++ b/crates/ui-egui/tests/it/ui.rs
-@@ -718,7 +718,7 @@ fn tabs_shrink_to_fit_then_arrows_step_through_them_and_open_stays_in_sight() {
+@@ -938,7 +938,7 @@ fn tabs_shrink_to_fit_then_arrows_step_through_them_and_open_stays_in_sight() {
          }
      });
      let open = h.get_by_label("Open…").rect();
@@ -59059,7 +59059,7 @@ index e6327d4..598eb7c 100644
      assert!(open.right() <= discord.left(), "Open {open:?} must not run under Discord {discord:?}");
      let mut previous_right = f32::MIN;
      for i in 0..5 {
-@@ -733,7 +733,7 @@ fn tabs_shrink_to_fit_then_arrows_step_through_them_and_open_stays_in_sight() {
+@@ -953,7 +953,7 @@ fn tabs_shrink_to_fit_then_arrows_step_through_them_and_open_stays_in_sight() {
          h.state_mut().open_bytes(&ctx_h, &name(i), None, FIXTURE.to_vec()).unwrap();
      }
      h.run_steps(6);
@@ -59068,7 +59068,7 @@ index e6327d4..598eb7c 100644
      assert!(open.right() <= discord.left(), "Open {open:?} stays left of Discord {discord:?} with seven tabs");
      for i in 0..13 {
          let ctx_h = h.ctx.clone();
-@@ -741,7 +741,7 @@ fn tabs_shrink_to_fit_then_arrows_step_through_them_and_open_stays_in_sight() {
+@@ -961,7 +961,7 @@ fn tabs_shrink_to_fit_then_arrows_step_through_them_and_open_stays_in_sight() {
      }
      h.run_steps(4);
      let open = h.get_by_label("Open…").rect();
@@ -59078,7 +59078,7 @@ index e6327d4..598eb7c 100644
  }
  
 diff --git a/crates/ui-egui/tests/it/updates.rs b/crates/ui-egui/tests/it/updates.rs
-index a4c3bf9..48600c9 100644
+index a4c3bf962..48600c9be 100644
 --- a/crates/ui-egui/tests/it/updates.rs
 +++ b/crates/ui-egui/tests/it/updates.rs
 @@ -1,22 +1,16 @@
@@ -59311,7 +59311,7 @@ index a4c3bf9..48600c9 100644
  }
 diff --git a/docs/brand/LICENSE-brand.txt b/docs/brand/LICENSE-brand.txt
 deleted file mode 100644
-index 1d2c4ef..0000000
+index 1d2c4ef73..000000000
 --- a/docs/brand/LICENSE-brand.txt
 +++ /dev/null
 @@ -1,42 +0,0 @@
@@ -59952,7 +59952,7 @@ vfBp&mO-cQIwts)5r2prG<g)*N|Gh&*dqw^{aV+E*biwPY+E;Ux2~YkHPsA^u
 
 diff --git a/docs/brand/artcraft-logo-white.svg b/docs/brand/artcraft-logo-white.svg
 deleted file mode 100644
-index 4af80f7..0000000
+index 4af80f757..000000000
 --- a/docs/brand/artcraft-logo-white.svg
 +++ /dev/null
 @@ -1,7 +0,0 @@
@@ -60546,7 +60546,7 @@ c|Ngv>iM_?qG`^;Wf&QVbp?|sX5-#Nb09G{HqW}N^
 
 diff --git a/docs/brand/artcraft-logo.svg b/docs/brand/artcraft-logo.svg
 deleted file mode 100644
-index d63f3ea..0000000
+index d63f3eae1..000000000
 --- a/docs/brand/artcraft-logo.svg
 +++ /dev/null
 @@ -1,7 +0,0 @@
@@ -61005,7 +61005,7 @@ Pu}`L(m><a5$GY}EY9UMG
 
 diff --git a/docs/brand/artcraft-mark-black.svg b/docs/brand/artcraft-mark-black.svg
 deleted file mode 100644
-index 6394353..0000000
+index 639435378..000000000
 --- a/docs/brand/artcraft-mark-black.svg
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -61423,7 +61423,7 @@ A#sB~S
 
 diff --git a/docs/brand/artcraft-mark.svg b/docs/brand/artcraft-mark.svg
 deleted file mode 100644
-index 72e191f..0000000
+index 72e191f8a..000000000
 --- a/docs/brand/artcraft-mark.svg
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -61433,7 +61433,7 @@ index 72e191f..0000000
 -</svg>
 diff --git a/vendor/craft-ui-patterns/Cargo.toml b/vendor/craft-ui-patterns/Cargo.toml
 new file mode 100644
-index 0000000..1d1742c
+index 000000000..54baf36fa
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/Cargo.toml
 @@ -0,0 +1,39 @@
@@ -61457,14 +61457,14 @@ index 0000000..1d1742c
 +testing = ["craft-ui-panels/testing"]
 +
 +[dependencies]
-+craft-ui-panels = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "c07d46d7d62e9fd1ca191501cdd93d9bed3d14ae" }
-+craft-behavior = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "c07d46d7d62e9fd1ca191501cdd93d9bed3d14ae" }
-+craft-keymap = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "c07d46d7d62e9fd1ca191501cdd93d9bed3d14ae", features = ["egui"] }
-+craft-theme = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "c07d46d7d62e9fd1ca191501cdd93d9bed3d14ae" }
-+craft-ui-macros = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "c07d46d7d62e9fd1ca191501cdd93d9bed3d14ae" }
++craft-ui-panels = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
++craft-behavior = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
++craft-keymap = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "9888a585552d872ec94734daf064f96a0a25c41e", features = ["egui"] }
++craft-theme = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
++craft-ui-macros = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
 +egui = { version = "0.37", default-features = false }
-+craft-host = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "c07d46d7d62e9fd1ca191501cdd93d9bed3d14ae" }
-+craft-i18n = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "c07d46d7d62e9fd1ca191501cdd93d9bed3d14ae", features = ["collate"] }
++craft-host = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "9888a585552d872ec94734daf064f96a0a25c41e" }
++craft-i18n = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "9888a585552d872ec94734daf064f96a0a25c41e", features = ["collate"] }
 +serde = { version = "1", features = ["derive"] }
 +serde_json = "1"
 +# `patterns::preferences::SettingsDocument` turns an app's settings struct into a draft table and back; `toml_edit` gives
@@ -61472,13 +61472,13 @@ index 0000000..1d1742c
 +toml = { version = "1.1", default-features = false, features = ["std", "parse", "serde"] }
 +toml_edit = { version = "0.25", features = ["serde"] }
 +# `patterns::form_dialogs::PdfExportDialog` edits `craft_pdf::settings::PdfSettings`.
-+craft-pdf = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "c07d46d7d62e9fd1ca191501cdd93d9bed3d14ae", default-features = false }
++craft-pdf = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "9888a585552d872ec94734daf064f96a0a25c41e", default-features = false }
 +# `patterns::form_dialogs::Secret` zeroes its buffer on drop.
 +zeroize = "1.9"
 +
 diff --git a/vendor/craft-ui-patterns/LICENSE-APACHE b/vendor/craft-ui-patterns/LICENSE-APACHE
 new file mode 100644
-index 0000000..f433b1a
+index 000000000..f433b1a53
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/LICENSE-APACHE
 @@ -0,0 +1,177 @@
@@ -61661,7 +61661,7 @@ index 0000000..f433b1a
 +   END OF TERMS AND CONDITIONS
 diff --git a/vendor/craft-ui-patterns/LICENSE-MIT b/vendor/craft-ui-patterns/LICENSE-MIT
 new file mode 100644
-index 0000000..e1450bd
+index 000000000..e1450bdf5
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/LICENSE-MIT
 @@ -0,0 +1,21 @@
@@ -61688,7 +61688,7 @@ index 0000000..e1450bd
 +SOFTWARE.
 diff --git a/vendor/craft-ui-patterns/src/lib.rs b/vendor/craft-ui-patterns/src/lib.rs
 new file mode 100644
-index 0000000..ca8b469
+index 000000000..ca8b46907
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/lib.rs
 @@ -0,0 +1,36 @@
@@ -61730,7 +61730,7 @@ index 0000000..ca8b469
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/blend_keys.rs b/vendor/craft-ui-patterns/src/patterns/blend_keys.rs
 new file mode 100644
-index 0000000..3d6cc84
+index 000000000..3d6cc8416
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/blend_keys.rs
 @@ -0,0 +1,321 @@
@@ -62057,7 +62057,7 @@ index 0000000..3d6cc84
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/dock/area.rs b/vendor/craft-ui-patterns/src/patterns/dock/area.rs
 new file mode 100644
-index 0000000..592ca24
+index 000000000..592ca2429
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/dock/area.rs
 @@ -0,0 +1,1734 @@
@@ -63797,7 +63797,7 @@ index 0000000..592ca24
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/dock/area/stories.rs b/vendor/craft-ui-patterns/src/patterns/dock/area/stories.rs
 new file mode 100644
-index 0000000..2dd2b3a
+index 000000000..2dd2b3a58
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/dock/area/stories.rs
 @@ -0,0 +1,159 @@
@@ -63962,7 +63962,7 @@ index 0000000..2dd2b3a
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/dock/hide.rs b/vendor/craft-ui-patterns/src/patterns/dock/hide.rs
 new file mode 100644
-index 0000000..944613d
+index 000000000..944613d3b
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/dock/hide.rs
 @@ -0,0 +1,30 @@
@@ -63998,7 +63998,7 @@ index 0000000..944613d
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/dock/mod.rs b/vendor/craft-ui-patterns/src/patterns/dock/mod.rs
 new file mode 100644
-index 0000000..42143c3
+index 000000000..42143c31a
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/dock/mod.rs
 @@ -0,0 +1,22 @@
@@ -64026,7 +64026,7 @@ index 0000000..42143c3
 +};
 diff --git a/vendor/craft-ui-patterns/src/patterns/dock/panes.rs b/vendor/craft-ui-patterns/src/patterns/dock/panes.rs
 new file mode 100644
-index 0000000..fc39e7e
+index 000000000..fc39e7e36
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/dock/panes.rs
 @@ -0,0 +1,897 @@
@@ -64929,7 +64929,7 @@ index 0000000..fc39e7e
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/dock/panes/stories.rs b/vendor/craft-ui-patterns/src/patterns/dock/panes/stories.rs
 new file mode 100644
-index 0000000..a4791b1
+index 000000000..a4791b1f6
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/dock/panes/stories.rs
 @@ -0,0 +1,106 @@
@@ -65041,7 +65041,7 @@ index 0000000..a4791b1
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/dock/switcher.rs b/vendor/craft-ui-patterns/src/patterns/dock/switcher.rs
 new file mode 100644
-index 0000000..f6e067c
+index 000000000..f6e067c7d
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/dock/switcher.rs
 @@ -0,0 +1,72 @@
@@ -65119,7 +65119,7 @@ index 0000000..f6e067c
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/dock/switcher/stories.rs b/vendor/craft-ui-patterns/src/patterns/dock/switcher/stories.rs
 new file mode 100644
-index 0000000..b72a6ac
+index 000000000..b72a6ac1d
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/dock/switcher/stories.rs
 @@ -0,0 +1,14 @@
@@ -65139,7 +65139,7 @@ index 0000000..b72a6ac
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/dock/words.rs b/vendor/craft-ui-patterns/src/patterns/dock/words.rs
 new file mode 100644
-index 0000000..5105909
+index 000000000..51059094f
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/dock/words.rs
 @@ -0,0 +1,19 @@
@@ -65164,7 +65164,7 @@ index 0000000..5105909
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/dock/workspace_dialogs.rs b/vendor/craft-ui-patterns/src/patterns/dock/workspace_dialogs.rs
 new file mode 100644
-index 0000000..fdfa886
+index 000000000..fdfa8862b
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/dock/workspace_dialogs.rs
 @@ -0,0 +1,381 @@
@@ -65551,7 +65551,7 @@ index 0000000..fdfa886
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/dock/workspace_dialogs/stories.rs b/vendor/craft-ui-patterns/src/patterns/dock/workspace_dialogs/stories.rs
 new file mode 100644
-index 0000000..54a1aa3
+index 000000000..54a1aa352
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/dock/workspace_dialogs/stories.rs
 @@ -0,0 +1,31 @@
@@ -65588,7 +65588,7 @@ index 0000000..54a1aa3
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/about.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/about.rs
 new file mode 100644
-index 0000000..2da7cd6
+index 000000000..2da7cd6c9
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/about.rs
 @@ -0,0 +1,741 @@
@@ -66335,7 +66335,7 @@ index 0000000..2da7cd6
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/about/contributors.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/about/contributors.rs
 new file mode 100644
-index 0000000..ce55551
+index 000000000..ce55551eb
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/about/contributors.rs
 @@ -0,0 +1,286 @@
@@ -66627,7 +66627,7 @@ index 0000000..ce55551
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/about/credits.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/about/credits.rs
 new file mode 100644
-index 0000000..ee721b1
+index 000000000..ee721b152
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/about/credits.rs
 @@ -0,0 +1,308 @@
@@ -66941,7 +66941,7 @@ index 0000000..ee721b1
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/about/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/about/stories.rs
 new file mode 100644
-index 0000000..8e3300e
+index 000000000..8e3300e1e
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/about/stories.rs
 @@ -0,0 +1,98 @@
@@ -67045,7 +67045,7 @@ index 0000000..8e3300e
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/color_choice.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/color_choice.rs
 new file mode 100644
-index 0000000..59a4fdb
+index 000000000..59a4fdbe7
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/color_choice.rs
 @@ -0,0 +1,89 @@
@@ -67140,10 +67140,10 @@ index 0000000..59a4fdb
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/dialog.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/dialog.rs
 new file mode 100644
-index 0000000..1d38046
+index 000000000..9c6c5a379
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/dialog.rs
-@@ -0,0 +1,1784 @@
+@@ -0,0 +1,1793 @@
 +//! `ParamDialog`: a dialog from a parameter list, with an optional preview, and `HostedParamDialog`, the same dialog
 +//! owned by a `DialogHost`. A command form is a `ParamDialog` without a preview.
 +
@@ -67522,6 +67522,9 @@ index 0000000..1d38046
 +    /// The pager row under the preview pane; its step comes back as `ParamDialogOutput::preview_step`.
 +    #[prop]
 +    preview_pager: Option<PanePager>,
++    /// Optional document thumbnail width in points, bounded by the window; other layouts ignore it.
++    #[prop]
++    document_preview_width: Option<f32>,
 +    /// The host's drawing over the picture of a `Ready` preview.
 +    #[prop(func = "FnOnce(&ContentPainterCx, CanvasTransform, Rect)")]
 +    preview_overlay: Option<PaneOverlay<'a>>,
@@ -67623,6 +67626,7 @@ index 0000000..1d38046
 +            preview_on: None,
 +            preview: None,
 +            preview_pager: None,
++            document_preview_width: None,
 +            preview_overlay: None,
 +            preview_tint: None,
 +            click_centres: true,
@@ -67737,6 +67741,7 @@ index 0000000..1d38046
 +            preview_on,
 +            preview,
 +            preview_pager,
++            document_preview_width,
 +            mut preview_overlay,
 +            preview_tint,
 +            click_centres,
@@ -67920,7 +67925,7 @@ index 0000000..1d38046
 +                (Some(state), ParamLayout::Document) => {
 +                    Stack::new().show(ui, |ui, _| {
 +                        show_rows(ui, values);
-+                        shown_preview = show_thumbnail_preview(ui, &preview_label, state, &mut extras, click_centres, &host_notes);
++                        shown_preview = show_thumbnail_preview(ui, &preview_label, state, &mut extras, click_centres, &host_notes, document_preview_width);
 +                    });
 +                }
 +                (Some(state), layout) => {
@@ -68248,6 +68253,7 @@ index 0000000..1d38046
 +    extras: &mut PaneExtras<'_>,
 +    click_centres: bool,
 +    notes: &[Label],
++    width: Option<f32>,
 +) -> ShownPreview {
 +    let picture = match state {
 +        PreviewState::Ready(texture) => Some(texture.size),
@@ -68256,6 +68262,9 @@ index 0000000..1d38046
 +    let mut shown = ShownPreview::default();
 +    Row::new().show(ui, |ui, _| {
 +        let mut pane = PreviewPane::state(label.clone(), state.clone(), &PreviewView::fixed()).click_centres(click_centres).thumbnail(true);
++        if let Some(width) = width {
++            pane = pane.thumbnail_width(width);
++        }
 +        if let Some(tint) = extras.tint {
 +            pane = pane.tint(tint);
 +        }
@@ -68930,7 +68939,7 @@ index 0000000..1d38046
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/dialog/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/dialog/stories.rs
 new file mode 100644
-index 0000000..912c0f7
+index 000000000..912c0f7ac
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/dialog/stories.rs
 @@ -0,0 +1,230 @@
@@ -69166,7 +69175,7 @@ index 0000000..912c0f7
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/export.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/export.rs
 new file mode 100644
-index 0000000..00c5e64
+index 000000000..00c5e6431
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/export.rs
 @@ -0,0 +1,589 @@
@@ -69761,7 +69770,7 @@ index 0000000..00c5e64
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/export/as_dialog.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/export/as_dialog.rs
 new file mode 100644
-index 0000000..39c003b
+index 000000000..39c003b1b
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/export/as_dialog.rs
 @@ -0,0 +1,966 @@
@@ -70733,7 +70742,7 @@ index 0000000..39c003b
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/export/options.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/export/options.rs
 new file mode 100644
-index 0000000..8e1a210
+index 000000000..8e1a21019
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/export/options.rs
 @@ -0,0 +1,799 @@
@@ -71538,7 +71547,7 @@ index 0000000..8e1a210
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/export/path_row.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/export/path_row.rs
 new file mode 100644
-index 0000000..a80597f
+index 000000000..a80597ff4
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/export/path_row.rs
 @@ -0,0 +1,161 @@
@@ -71705,7 +71714,7 @@ index 0000000..a80597f
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/export/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/export/stories.rs
 new file mode 100644
-index 0000000..1ba76d9
+index 000000000..1ba76d91d
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/export/stories.rs
 @@ -0,0 +1,167 @@
@@ -71878,7 +71887,7 @@ index 0000000..1ba76d9
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/fields.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/fields.rs
 new file mode 100644
-index 0000000..b5f292a
+index 000000000..b5f292a88
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/fields.rs
 @@ -0,0 +1,267 @@
@@ -72151,7 +72160,7 @@ index 0000000..b5f292a
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/file_list.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/file_list.rs
 new file mode 100644
-index 0000000..65b8a02
+index 000000000..65b8a0221
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/file_list.rs
 @@ -0,0 +1,407 @@
@@ -72564,7 +72573,7 @@ index 0000000..65b8a02
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/file_list/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/file_list/stories.rs
 new file mode 100644
-index 0000000..3a39d02
+index 000000000..3a39d021d
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/file_list/stories.rs
 @@ -0,0 +1,38 @@
@@ -72608,7 +72617,7 @@ index 0000000..3a39d02
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/form.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/form.rs
 new file mode 100644
-index 0000000..5f64cd7
+index 000000000..5f64cd7a6
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/form.rs
 @@ -0,0 +1,678 @@
@@ -73292,7 +73301,7 @@ index 0000000..5f64cd7
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/form/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/form/stories.rs
 new file mode 100644
-index 0000000..1d571bb
+index 000000000..1d571bb4c
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/form/stories.rs
 @@ -0,0 +1,108 @@
@@ -73406,7 +73415,7 @@ index 0000000..1d571bb
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides.rs
 new file mode 100644
-index 0000000..75712a5
+index 000000000..75712a5fa
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides.rs
 @@ -0,0 +1,743 @@
@@ -74155,7 +74164,7 @@ index 0000000..75712a5
 +pub(super) const GUIDE_LIMIT: f64 = MAX_GUIDE_PX;
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides/layout.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides/layout.rs
 new file mode 100644
-index 0000000..dc9fbe2
+index 000000000..dc9fbe21d
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides/layout.rs
 @@ -0,0 +1,410 @@
@@ -74571,7 +74580,7 @@ index 0000000..dc9fbe2
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides/new_guide.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides/new_guide.rs
 new file mode 100644
-index 0000000..f651392
+index 000000000..f6513923b
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides/new_guide.rs
 @@ -0,0 +1,451 @@
@@ -75028,7 +75037,7 @@ index 0000000..f651392
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides/stories.rs
 new file mode 100644
-index 0000000..49a6d6f
+index 000000000..49a6d6f36
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides/stories.rs
 @@ -0,0 +1,61 @@
@@ -75095,7 +75104,7 @@ index 0000000..49a6d6f
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides/trials.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides/trials.rs
 new file mode 100644
-index 0000000..dff317f
+index 000000000..dff317f48
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/guides/trials.rs
 @@ -0,0 +1,172 @@
@@ -75273,7 +75282,7 @@ index 0000000..dff317f
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/host_requests.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/host_requests.rs
 new file mode 100644
-index 0000000..c9a5d32
+index 000000000..c9a5d32c5
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/host_requests.rs
 @@ -0,0 +1,255 @@
@@ -75534,7 +75543,7 @@ index 0000000..c9a5d32
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/list_manager.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/list_manager.rs
 new file mode 100644
-index 0000000..3541755
+index 000000000..3541755cc
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/list_manager.rs
 @@ -0,0 +1,494 @@
@@ -76034,7 +76043,7 @@ index 0000000..3541755
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/list_manager/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/list_manager/stories.rs
 new file mode 100644
-index 0000000..8721caf
+index 000000000..8721caf2a
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/list_manager/stories.rs
 @@ -0,0 +1,126 @@
@@ -76166,7 +76175,7 @@ index 0000000..8721caf
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/mod.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/mod.rs
 new file mode 100644
-index 0000000..68fdcb4
+index 000000000..68fdcb447
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/mod.rs
 @@ -0,0 +1,112 @@
@@ -76284,7 +76293,7 @@ index 0000000..68fdcb4
 +pub use watermark::{ROTATIONS, WATERMARK_IMAGE_KEY, Watermark, WatermarkOutput, WatermarkSettings, WatermarkStyle, WatermarkWords};
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/navigator_options.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/navigator_options.rs
 new file mode 100644
-index 0000000..0b3ed92
+index 000000000..0b3ed9294
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/navigator_options.rs
 @@ -0,0 +1,149 @@
@@ -76439,7 +76448,7 @@ index 0000000..0b3ed92
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/navigator_options/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/navigator_options/stories.rs
 new file mode 100644
-index 0000000..19b8212
+index 000000000..19b8212b4
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/navigator_options/stories.rs
 @@ -0,0 +1,13 @@
@@ -76458,7 +76467,7 @@ index 0000000..19b8212
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document.rs
 new file mode 100644
-index 0000000..b446014
+index 000000000..b446014a5
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document.rs
 @@ -0,0 +1,907 @@
@@ -77371,7 +77380,7 @@ index 0000000..b446014
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document/cards.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document/cards.rs
 new file mode 100644
-index 0000000..8e23f77
+index 000000000..8e23f7791
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document/cards.rs
 @@ -0,0 +1,387 @@
@@ -77764,7 +77773,7 @@ index 0000000..8e23f77
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document/details.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document/details.rs
 new file mode 100644
-index 0000000..dfdb6a8
+index 000000000..dfdb6a893
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document/details.rs
 @@ -0,0 +1,423 @@
@@ -78193,7 +78202,7 @@ index 0000000..dfdb6a8
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document/presets.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document/presets.rs
 new file mode 100644
-index 0000000..fc9e0c2
+index 000000000..fc9e0c208
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document/presets.rs
 @@ -0,0 +1,543 @@
@@ -78742,7 +78751,7 @@ index 0000000..fc9e0c2
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document/stories.rs
 new file mode 100644
-index 0000000..3fdcd5f
+index 000000000..3fdcd5f12
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/new_document/stories.rs
 @@ -0,0 +1,35 @@
@@ -78783,7 +78792,7 @@ index 0000000..3fdcd5f
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/param.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/param.rs
 new file mode 100644
-index 0000000..f495fde
+index 000000000..f495fde53
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/param.rs
 @@ -0,0 +1,1350 @@
@@ -80139,7 +80148,7 @@ index 0000000..f495fde
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/param/parse.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/param/parse.rs
 new file mode 100644
-index 0000000..f1f6d36
+index 000000000..f1f6d36db
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/param/parse.rs
 @@ -0,0 +1,158 @@
@@ -80303,7 +80312,7 @@ index 0000000..f1f6d36
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/password.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/password.rs
 new file mode 100644
-index 0000000..f6fa450
+index 000000000..f6fa450a9
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/password.rs
 @@ -0,0 +1,533 @@
@@ -80842,7 +80851,7 @@ index 0000000..f6fa450
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/password/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/password/stories.rs
 new file mode 100644
-index 0000000..0aec456
+index 000000000..0aec45601
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/password/stories.rs
 @@ -0,0 +1,69 @@
@@ -80917,7 +80926,7 @@ index 0000000..0aec456
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/path_row.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/path_row.rs
 new file mode 100644
-index 0000000..3e52afc
+index 000000000..3e52afc4f
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/path_row.rs
 @@ -0,0 +1,121 @@
@@ -81044,7 +81053,7 @@ index 0000000..3e52afc
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/path_row/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/path_row/stories.rs
 new file mode 100644
-index 0000000..9ac41d8
+index 000000000..9ac41d8d2
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/path_row/stories.rs
 @@ -0,0 +1,37 @@
@@ -81087,7 +81096,7 @@ index 0000000..9ac41d8
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export.rs
 new file mode 100644
-index 0000000..1b5a483
+index 000000000..1b5a48347
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export.rs
 @@ -0,0 +1,505 @@
@@ -81598,7 +81607,7 @@ index 0000000..1b5a483
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export/sections.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export/sections.rs
 new file mode 100644
-index 0000000..64126e0
+index 000000000..64126e052
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export/sections.rs
 @@ -0,0 +1,499 @@
@@ -82103,7 +82112,7 @@ index 0000000..64126e0
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export/stories.rs
 new file mode 100644
-index 0000000..ab7249c
+index 000000000..ab7249c19
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export/stories.rs
 @@ -0,0 +1,26 @@
@@ -82135,7 +82144,7 @@ index 0000000..ab7249c
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export/summary.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export/summary.rs
 new file mode 100644
-index 0000000..d18c4f7
+index 000000000..d18c4f7f2
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export/summary.rs
 @@ -0,0 +1,310 @@
@@ -82451,7 +82460,7 @@ index 0000000..d18c4f7
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export/words.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export/words.rs
 new file mode 100644
-index 0000000..4217b60
+index 000000000..4217b602d
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/pdf_export/words.rs
 @@ -0,0 +1,308 @@
@@ -82765,10 +82774,10 @@ index 0000000..4217b60
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/preview.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/preview.rs
 new file mode 100644
-index 0000000..12ffd5a
+index 000000000..522d7b912
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/preview.rs
-@@ -0,0 +1,813 @@
+@@ -0,0 +1,820 @@
 +//! `PreviewPane` and `PreviewZoom`: a picture in a well that the pointer pans and the zoom buttons scale, for the
 +//! preview of a filter dialog and of an export dialog.
 +
@@ -83056,6 +83065,9 @@ index 0000000..12ffd5a
 +    /// dialog: the pane is a fixed sample-sized box and the view is fitted.
 +    #[prop]
 +    thumbnail: bool,
++    /// Optional width of a document thumbnail, bounded by the available window.
++    #[prop]
++    thumbnail_width: Option<f32>,
 +    /// The view after this pass, when the user changed it.
 +    moved: Option<PreviewView>,
 +    /// The well took the second press of a double click this pass.
@@ -83094,6 +83106,7 @@ index 0000000..12ffd5a
 +            click_centres: true,
 +            aspect: None,
 +            thumbnail: false,
++            thumbnail_width: None,
 +            moved: None,
 +            double_clicked: false,
 +            clicked: None,
@@ -83235,7 +83248,10 @@ index 0000000..12ffd5a
 +
 +    fn measure(&mut self, cx: &MeasureCx<'_, Self>) -> Vec2 {
 +        if self.thumbnail {
-+            let width = cx.tokens.size.thumb.sample.lg;
++            let width = self.thumbnail_width.filter(|w| w.is_finite() && *w > 0.0).map_or(cx.tokens.size.thumb.sample.lg, |width| {
++                let window = cx.ui.ctx().content_rect().size();
++                width.min(window.x * 0.45).min(window.y * 0.35 / THUMBNAIL_HEIGHT_IN_WIDTHS).max(0.0)
++            });
 +            return Vec2::new(width, width * THUMBNAIL_HEIGHT_IN_WIDTHS);
 +        }
 +        let least = cx.tokens.size.plot.width;
@@ -83584,7 +83600,7 @@ index 0000000..12ffd5a
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/preview/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/preview/stories.rs
 new file mode 100644
-index 0000000..459f1c3
+index 000000000..459f1c3f4
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/preview/stories.rs
 @@ -0,0 +1,103 @@
@@ -83693,7 +83709,7 @@ index 0000000..459f1c3
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/properties.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/properties.rs
 new file mode 100644
-index 0000000..93dc62c
+index 000000000..93dc62c09
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/properties.rs
 @@ -0,0 +1,221 @@
@@ -83920,7 +83936,7 @@ index 0000000..93dc62c
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/properties/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/properties/stories.rs
 new file mode 100644
-index 0000000..aca941e
+index 000000000..aca941ebe
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/properties/stories.rs
 @@ -0,0 +1,73 @@
@@ -83999,7 +84015,7 @@ index 0000000..aca941e
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/report.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/report.rs
 new file mode 100644
-index 0000000..4b34b17
+index 000000000..4b34b174b
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/report.rs
 @@ -0,0 +1,236 @@
@@ -84241,7 +84257,7 @@ index 0000000..4b34b17
 +const COPY: usize = 1;
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/report/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/report/stories.rs
 new file mode 100644
-index 0000000..25a9fe0
+index 000000000..25a9fe0f4
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/report/stories.rs
 @@ -0,0 +1,25 @@
@@ -84272,7 +84288,7 @@ index 0000000..25a9fe0
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/rows.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/rows.rs
 new file mode 100644
-index 0000000..3dae361
+index 000000000..3dae361e8
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/rows.rs
 @@ -0,0 +1,1288 @@
@@ -85566,7 +85582,7 @@ index 0000000..3dae361
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/rows/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/rows/stories.rs
 new file mode 100644
-index 0000000..c9a6277
+index 000000000..c9a627743
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/rows/stories.rs
 @@ -0,0 +1,129 @@
@@ -85701,7 +85717,7 @@ index 0000000..c9a6277
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web.rs
 new file mode 100644
-index 0000000..db0f482
+index 000000000..db0f482fc
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web.rs
 @@ -0,0 +1,676 @@
@@ -86383,7 +86399,7 @@ index 0000000..db0f482
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/hosted.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/hosted.rs
 new file mode 100644
-index 0000000..cbcbe5a
+index 000000000..cbcbe5ab9
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/hosted.rs
 @@ -0,0 +1,309 @@
@@ -86698,7 +86714,7 @@ index 0000000..cbcbe5a
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/model.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/model.rs
 new file mode 100644
-index 0000000..53628b0
+index 000000000..53628b092
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/model.rs
 @@ -0,0 +1,511 @@
@@ -87215,7 +87231,7 @@ index 0000000..53628b0
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/options.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/options.rs
 new file mode 100644
-index 0000000..6547254
+index 000000000..6547254b6
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/options.rs
 @@ -0,0 +1,396 @@
@@ -87617,7 +87633,7 @@ index 0000000..6547254
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/panes.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/panes.rs
 new file mode 100644
-index 0000000..78ed2a7
+index 000000000..78ed2a77c
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/panes.rs
 @@ -0,0 +1,253 @@
@@ -87876,7 +87892,7 @@ index 0000000..78ed2a7
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/stories.rs
 new file mode 100644
-index 0000000..f466e8b
+index 000000000..f466e8bea
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/save_for_web/stories.rs
 @@ -0,0 +1,126 @@
@@ -88008,7 +88024,7 @@ index 0000000..f466e8b
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/size_model.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/size_model.rs
 new file mode 100644
-index 0000000..8eff2f4
+index 000000000..8eff2f4c1
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/size_model.rs
 @@ -0,0 +1,512 @@
@@ -88526,7 +88542,7 @@ index 0000000..8eff2f4
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/sizing.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/sizing.rs
 new file mode 100644
-index 0000000..84e82f0
+index 000000000..84e82f056
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/sizing.rs
 @@ -0,0 +1,488 @@
@@ -89020,7 +89036,7 @@ index 0000000..84e82f0
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/sizing/canvas.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/sizing/canvas.rs
 new file mode 100644
-index 0000000..0a282b1
+index 000000000..0a282b1e5
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/sizing/canvas.rs
 @@ -0,0 +1,402 @@
@@ -89428,7 +89444,7 @@ index 0000000..0a282b1
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/sizing/image.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/sizing/image.rs
 new file mode 100644
-index 0000000..5b571c9
+index 000000000..5b571c966
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/sizing/image.rs
 @@ -0,0 +1,433 @@
@@ -89867,7 +89883,7 @@ index 0000000..5b571c9
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/sizing/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/sizing/stories.rs
 new file mode 100644
-index 0000000..c11994e
+index 000000000..c11994e2a
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/sizing/stories.rs
 @@ -0,0 +1,22 @@
@@ -89895,7 +89911,7 @@ index 0000000..c11994e
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/watermark.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/watermark.rs
 new file mode 100644
-index 0000000..ac4c581
+index 000000000..ac4c58185
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/watermark.rs
 @@ -0,0 +1,308 @@
@@ -90209,7 +90225,7 @@ index 0000000..ac4c581
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/watermark/stories.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/watermark/stories.rs
 new file mode 100644
-index 0000000..d452e32
+index 000000000..d452e3280
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/watermark/stories.rs
 @@ -0,0 +1,49 @@
@@ -90264,7 +90280,7 @@ index 0000000..d452e32
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/form_dialogs/words.rs b/vendor/craft-ui-patterns/src/patterns/form_dialogs/words.rs
 new file mode 100644
-index 0000000..fa0ed24
+index 000000000..fa0ed248a
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/form_dialogs/words.rs
 @@ -0,0 +1,17 @@
@@ -90287,7 +90303,7 @@ index 0000000..fa0ed24
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/mod.rs b/vendor/craft-ui-patterns/src/patterns/mod.rs
 new file mode 100644
-index 0000000..adf0e98
+index 000000000..adf0e9881
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/mod.rs
 @@ -0,0 +1,8 @@
@@ -90301,7 +90317,7 @@ index 0000000..adf0e98
 +pub mod presets;
 diff --git a/vendor/craft-ui-patterns/src/patterns/panels/history.rs b/vendor/craft-ui-patterns/src/patterns/panels/history.rs
 new file mode 100644
-index 0000000..69899b4
+index 000000000..69899b49e
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/panels/history.rs
 @@ -0,0 +1,434 @@
@@ -90741,7 +90757,7 @@ index 0000000..69899b4
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/panels/history/stories.rs b/vendor/craft-ui-patterns/src/patterns/panels/history/stories.rs
 new file mode 100644
-index 0000000..a022919
+index 000000000..a022919b9
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/panels/history/stories.rs
 @@ -0,0 +1,51 @@
@@ -90798,7 +90814,7 @@ index 0000000..a022919
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/panels/inspector.rs b/vendor/craft-ui-patterns/src/patterns/panels/inspector.rs
 new file mode 100644
-index 0000000..d4ede93
+index 000000000..d4ede9326
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/panels/inspector.rs
 @@ -0,0 +1,124 @@
@@ -90928,7 +90944,7 @@ index 0000000..d4ede93
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/panels/inspector/stories.rs b/vendor/craft-ui-patterns/src/patterns/panels/inspector/stories.rs
 new file mode 100644
-index 0000000..15a80e0
+index 000000000..15a80e0b4
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/panels/inspector/stories.rs
 @@ -0,0 +1,56 @@
@@ -90990,7 +91006,7 @@ index 0000000..15a80e0
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/panels/mod.rs b/vendor/craft-ui-patterns/src/patterns/panels/mod.rs
 new file mode 100644
-index 0000000..195de1a
+index 000000000..195de1a56
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/panels/mod.rs
 @@ -0,0 +1,24 @@
@@ -91020,7 +91036,7 @@ index 0000000..195de1a
 +pub use words::PanelWords;
 diff --git a/vendor/craft-ui-patterns/src/patterns/panels/modifier_keys.rs b/vendor/craft-ui-patterns/src/patterns/panels/modifier_keys.rs
 new file mode 100644
-index 0000000..723fc25
+index 000000000..723fc25e3
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/panels/modifier_keys.rs
 @@ -0,0 +1,87 @@
@@ -91113,7 +91129,7 @@ index 0000000..723fc25
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/panels/modifier_keys/stories.rs b/vendor/craft-ui-patterns/src/patterns/panels/modifier_keys/stories.rs
 new file mode 100644
-index 0000000..1e8761d
+index 000000000..1e8761d82
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/panels/modifier_keys/stories.rs
 @@ -0,0 +1,14 @@
@@ -91133,7 +91149,7 @@ index 0000000..1e8761d
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/panels/palette.rs b/vendor/craft-ui-patterns/src/patterns/panels/palette.rs
 new file mode 100644
-index 0000000..9f7e50f
+index 000000000..9f7e50f68
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/panels/palette.rs
 @@ -0,0 +1,548 @@
@@ -91687,7 +91703,7 @@ index 0000000..9f7e50f
 +impl ItemSource<Line> for Listed<'_> {}
 diff --git a/vendor/craft-ui-patterns/src/patterns/panels/palette/stories.rs b/vendor/craft-ui-patterns/src/patterns/panels/palette/stories.rs
 new file mode 100644
-index 0000000..205b881
+index 000000000..205b881dd
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/panels/palette/stories.rs
 @@ -0,0 +1,125 @@
@@ -91818,7 +91834,7 @@ index 0000000..205b881
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/panels/tour.rs b/vendor/craft-ui-patterns/src/patterns/panels/tour.rs
 new file mode 100644
-index 0000000..a1e0c60
+index 000000000..a1e0c608a
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/panels/tour.rs
 @@ -0,0 +1,197 @@
@@ -92021,7 +92037,7 @@ index 0000000..a1e0c60
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/panels/tour/stories.rs b/vendor/craft-ui-patterns/src/patterns/panels/tour/stories.rs
 new file mode 100644
-index 0000000..8ed4951
+index 000000000..8ed4951c9
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/panels/tour/stories.rs
 @@ -0,0 +1,19 @@
@@ -92046,7 +92062,7 @@ index 0000000..8ed4951
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/panels/words.rs b/vendor/craft-ui-patterns/src/patterns/panels/words.rs
 new file mode 100644
-index 0000000..253be86
+index 000000000..253be86f9
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/panels/words.rs
 @@ -0,0 +1,28 @@
@@ -92080,7 +92096,7 @@ index 0000000..253be86
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/document.rs b/vendor/craft-ui-patterns/src/patterns/preferences/document.rs
 new file mode 100644
-index 0000000..1695ece
+index 000000000..1695ece02
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/document.rs
 @@ -0,0 +1,276 @@
@@ -92362,7 +92378,7 @@ index 0000000..1695ece
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/document/draft.rs b/vendor/craft-ui-patterns/src/patterns/preferences/document/draft.rs
 new file mode 100644
-index 0000000..115908d
+index 000000000..115908d3f
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/document/draft.rs
 @@ -0,0 +1,159 @@
@@ -92527,7 +92543,7 @@ index 0000000..115908d
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/document/model.rs b/vendor/craft-ui-patterns/src/patterns/preferences/document/model.rs
 new file mode 100644
-index 0000000..3a28628
+index 000000000..3a2862865
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/document/model.rs
 @@ -0,0 +1,174 @@
@@ -92707,7 +92723,7 @@ index 0000000..3a28628
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/document/pages.rs b/vendor/craft-ui-patterns/src/patterns/preferences/document/pages.rs
 new file mode 100644
-index 0000000..f6e15e6
+index 000000000..f6e15e652
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/document/pages.rs
 @@ -0,0 +1,120 @@
@@ -92833,7 +92849,7 @@ index 0000000..f6e15e6
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/document/rules.rs b/vendor/craft-ui-patterns/src/patterns/preferences/document/rules.rs
 new file mode 100644
-index 0000000..c214a42
+index 000000000..c214a42b6
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/document/rules.rs
 @@ -0,0 +1,228 @@
@@ -93067,7 +93083,7 @@ index 0000000..c214a42
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/document/texts.rs b/vendor/craft-ui-patterns/src/patterns/preferences/document/texts.rs
 new file mode 100644
-index 0000000..878505b
+index 000000000..878505bc8
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/document/texts.rs
 @@ -0,0 +1,273 @@
@@ -93346,7 +93362,7 @@ index 0000000..878505b
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/mod.rs b/vendor/craft-ui-patterns/src/patterns/preferences/mod.rs
 new file mode 100644
-index 0000000..b217f22
+index 000000000..b217f22f8
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/mod.rs
 @@ -0,0 +1,39 @@
@@ -93391,7 +93407,7 @@ index 0000000..b217f22
 +pub use window::{DEFAULT_SIZE, MIN_SIZE, PreferencesMode, PreferencesState, PreferencesWindow};
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/model.rs b/vendor/craft-ui-patterns/src/patterns/preferences/model.rs
 new file mode 100644
-index 0000000..bd3441d
+index 000000000..bd3441dc9
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/model.rs
 @@ -0,0 +1,354 @@
@@ -93751,7 +93767,7 @@ index 0000000..bd3441d
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/page.rs b/vendor/craft-ui-patterns/src/patterns/preferences/page.rs
 new file mode 100644
-index 0000000..2a58894
+index 000000000..2a58894ca
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/page.rs
 @@ -0,0 +1,455 @@
@@ -94212,7 +94228,7 @@ index 0000000..2a58894
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/page/stories.rs b/vendor/craft-ui-patterns/src/patterns/preferences/page/stories.rs
 new file mode 100644
-index 0000000..6e509f1
+index 000000000..6e509f13b
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/page/stories.rs
 @@ -0,0 +1,102 @@
@@ -94320,7 +94336,7 @@ index 0000000..6e509f1
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/path_setting.rs b/vendor/craft-ui-patterns/src/patterns/preferences/path_setting.rs
 new file mode 100644
-index 0000000..4e961a1
+index 000000000..4e961a1eb
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/path_setting.rs
 @@ -0,0 +1,89 @@
@@ -94415,7 +94431,7 @@ index 0000000..4e961a1
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/path_setting/stories.rs b/vendor/craft-ui-patterns/src/patterns/preferences/path_setting/stories.rs
 new file mode 100644
-index 0000000..8dee61d
+index 000000000..8dee61dd5
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/path_setting/stories.rs
 @@ -0,0 +1,25 @@
@@ -94446,7 +94462,7 @@ index 0000000..8dee61d
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/rows.rs b/vendor/craft-ui-patterns/src/patterns/preferences/rows.rs
 new file mode 100644
-index 0000000..e62d1f9
+index 000000000..e62d1f9cf
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/rows.rs
 @@ -0,0 +1,283 @@
@@ -94735,7 +94751,7 @@ index 0000000..e62d1f9
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/search.rs b/vendor/craft-ui-patterns/src/patterns/preferences/search.rs
 new file mode 100644
-index 0000000..a13ee9a
+index 000000000..a13ee9a95
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/search.rs
 @@ -0,0 +1,55 @@
@@ -94796,7 +94812,7 @@ index 0000000..a13ee9a
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/window.rs b/vendor/craft-ui-patterns/src/patterns/preferences/window.rs
 new file mode 100644
-index 0000000..c5bec63
+index 000000000..c5bec632b
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/window.rs
 @@ -0,0 +1,273 @@
@@ -95075,7 +95091,7 @@ index 0000000..c5bec63
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/window/stories.rs b/vendor/craft-ui-patterns/src/patterns/preferences/window/stories.rs
 new file mode 100644
-index 0000000..46b7084
+index 000000000..46b70845c
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/window/stories.rs
 @@ -0,0 +1,206 @@
@@ -95287,7 +95303,7 @@ index 0000000..46b7084
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/preferences/words.rs b/vendor/craft-ui-patterns/src/patterns/preferences/words.rs
 new file mode 100644
-index 0000000..47c137b
+index 000000000..47c137b7b
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/preferences/words.rs
 @@ -0,0 +1,32 @@
@@ -95325,7 +95341,7 @@ index 0000000..47c137b
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/browser.rs b/vendor/craft-ui-patterns/src/patterns/presets/browser.rs
 new file mode 100644
-index 0000000..1902fdf
+index 000000000..1902fdf38
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/browser.rs
 @@ -0,0 +1,1090 @@
@@ -96421,7 +96437,7 @@ index 0000000..1902fdf
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/browser/reorder.rs b/vendor/craft-ui-patterns/src/patterns/presets/browser/reorder.rs
 new file mode 100644
-index 0000000..dcddb6a
+index 000000000..dcddb6a59
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/browser/reorder.rs
 @@ -0,0 +1,73 @@
@@ -96500,7 +96516,7 @@ index 0000000..dcddb6a
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/browser/stories.rs b/vendor/craft-ui-patterns/src/patterns/presets/browser/stories.rs
 new file mode 100644
-index 0000000..dab280e
+index 000000000..dab280e74
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/browser/stories.rs
 @@ -0,0 +1,104 @@
@@ -96610,7 +96626,7 @@ index 0000000..dab280e
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/event.rs b/vendor/craft-ui-patterns/src/patterns/presets/event.rs
 new file mode 100644
-index 0000000..b372575
+index 000000000..b37257504
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/event.rs
 @@ -0,0 +1,133 @@
@@ -96749,7 +96765,7 @@ index 0000000..b372575
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/files.rs b/vendor/craft-ui-patterns/src/patterns/presets/files.rs
 new file mode 100644
-index 0000000..c067d74
+index 000000000..c067d747a
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/files.rs
 @@ -0,0 +1,236 @@
@@ -96991,7 +97007,7 @@ index 0000000..c067d74
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/footer.rs b/vendor/craft-ui-patterns/src/patterns/presets/footer.rs
 new file mode 100644
-index 0000000..d5c4c94
+index 000000000..d5c4c946f
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/footer.rs
 @@ -0,0 +1,235 @@
@@ -97232,7 +97248,7 @@ index 0000000..d5c4c94
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/footer/stories.rs b/vendor/craft-ui-patterns/src/patterns/presets/footer/stories.rs
 new file mode 100644
-index 0000000..649c3e2
+index 000000000..649c3e267
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/footer/stories.rs
 @@ -0,0 +1,23 @@
@@ -97261,7 +97277,7 @@ index 0000000..649c3e2
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/manager.rs b/vendor/craft-ui-patterns/src/patterns/presets/manager.rs
 new file mode 100644
-index 0000000..08b034f
+index 000000000..08b034f4e
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/manager.rs
 @@ -0,0 +1,266 @@
@@ -97533,7 +97549,7 @@ index 0000000..08b034f
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/manager/stories.rs b/vendor/craft-ui-patterns/src/patterns/presets/manager/stories.rs
 new file mode 100644
-index 0000000..ab73ba9
+index 000000000..ab73ba9e3
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/manager/stories.rs
 @@ -0,0 +1,58 @@
@@ -97597,7 +97613,7 @@ index 0000000..ab73ba9
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/mod.rs b/vendor/craft-ui-patterns/src/patterns/presets/mod.rs
 new file mode 100644
-index 0000000..3400058
+index 000000000..340005861
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/mod.rs
 @@ -0,0 +1,37 @@
@@ -97640,7 +97656,7 @@ index 0000000..3400058
 +pub use words::PresetWords;
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/model.rs b/vendor/craft-ui-patterns/src/patterns/presets/model.rs
 new file mode 100644
-index 0000000..b607e51
+index 000000000..b607e511e
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/model.rs
 @@ -0,0 +1,248 @@
@@ -97894,7 +97910,7 @@ index 0000000..b607e51
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/model/apply.rs b/vendor/craft-ui-patterns/src/patterns/presets/model/apply.rs
 new file mode 100644
-index 0000000..379d3e0
+index 000000000..379d3e0ea
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/model/apply.rs
 @@ -0,0 +1,234 @@
@@ -98134,7 +98150,7 @@ index 0000000..379d3e0
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/model/library.rs b/vendor/craft-ui-patterns/src/patterns/presets/model/library.rs
 new file mode 100644
-index 0000000..aefb9bb
+index 000000000..aefb9bb4d
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/model/library.rs
 @@ -0,0 +1,563 @@
@@ -98703,7 +98719,7 @@ index 0000000..aefb9bb
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/named.rs b/vendor/craft-ui-patterns/src/patterns/presets/named.rs
 new file mode 100644
-index 0000000..069e584
+index 000000000..069e58454
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/named.rs
 @@ -0,0 +1,421 @@
@@ -99130,7 +99146,7 @@ index 0000000..069e584
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/named/stories.rs b/vendor/craft-ui-patterns/src/patterns/presets/named/stories.rs
 new file mode 100644
-index 0000000..e05625e
+index 000000000..e05625e39
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/named/stories.rs
 @@ -0,0 +1,63 @@
@@ -99199,7 +99215,7 @@ index 0000000..e05625e
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/panel_menu.rs b/vendor/craft-ui-patterns/src/patterns/presets/panel_menu.rs
 new file mode 100644
-index 0000000..9daaeed
+index 000000000..9daaeedc5
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/panel_menu.rs
 @@ -0,0 +1,155 @@
@@ -99360,7 +99376,7 @@ index 0000000..9daaeed
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/picker.rs b/vendor/craft-ui-patterns/src/patterns/presets/picker.rs
 new file mode 100644
-index 0000000..92ad704
+index 000000000..92ad7042b
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/picker.rs
 @@ -0,0 +1,710 @@
@@ -100076,7 +100092,7 @@ index 0000000..92ad704
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/picker/stories.rs b/vendor/craft-ui-patterns/src/patterns/presets/picker/stories.rs
 new file mode 100644
-index 0000000..7a125c5
+index 000000000..7a125c5fb
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/picker/stories.rs
 @@ -0,0 +1,112 @@
@@ -100194,7 +100210,7 @@ index 0000000..7a125c5
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/source.rs b/vendor/craft-ui-patterns/src/patterns/presets/source.rs
 new file mode 100644
-index 0000000..3b97a91
+index 000000000..3b97a9163
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/source.rs
 @@ -0,0 +1,208 @@
@@ -100408,7 +100424,7 @@ index 0000000..3b97a91
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/state.rs b/vendor/craft-ui-patterns/src/patterns/presets/state.rs
 new file mode 100644
-index 0000000..c48aa14
+index 000000000..c48aa146b
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/state.rs
 @@ -0,0 +1,154 @@
@@ -100568,7 +100584,7 @@ index 0000000..c48aa14
 +}
 diff --git a/vendor/craft-ui-patterns/src/patterns/presets/words.rs b/vendor/craft-ui-patterns/src/patterns/presets/words.rs
 new file mode 100644
-index 0000000..e9466d3
+index 000000000..e9466d373
 --- /dev/null
 +++ b/vendor/craft-ui-patterns/src/patterns/presets/words.rs
 @@ -0,0 +1,50 @@

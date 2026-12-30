@@ -8,7 +8,7 @@ Subject: [PATCH] rebrand.py : fins de ligne Unix sous Windows
  1 file changed, 4 insertions(+), 4 deletions(-)
 
 diff --git a/aloa/rebrand.py b/aloa/rebrand.py
-index dd7bc25..29e1f33 100644
+index dd7bc255e..29e1f3330 100644
 --- a/aloa/rebrand.py
 +++ b/aloa/rebrand.py
 @@ -18,7 +18,7 @@ def textes(racine):

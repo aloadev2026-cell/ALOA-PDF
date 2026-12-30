@@ -197,7 +197,7 @@ HcmV?d00001
 
 diff --git a/aloa/installeur.nsi b/aloa/installeur.nsi
 new file mode 100644
-index 0000000..f4c1fac
+index 000000000..f4c1fac5f
 --- /dev/null
 +++ b/aloa/installeur.nsi
 @@ -0,0 +1,167 @@
@@ -369,7 +369,7 @@ index 0000000..f4c1fac
 +  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, i 0, i 0)'
 +SectionEnd
 diff --git a/aloa/rebrand.py b/aloa/rebrand.py
-index 8124ff3..6b8dde1 100644
+index 8124ff364..6b8dde12c 100644
 --- a/aloa/rebrand.py
 +++ b/aloa/rebrand.py
 @@ -42,6 +42,10 @@ NOUVEAUX = {
@@ -384,7 +384,7 @@ index 8124ff3..6b8dde1 100644
  }
  RETIRES = re.compile(r"ArtCraft|Discord")
 diff --git a/apps/pdfcraft-cli/src/main.rs b/apps/pdfcraft-cli/src/main.rs
-index f1a1a09..04e67b5 100644
+index f1a1a09f7..04e67b573 100644
 --- a/apps/pdfcraft-cli/src/main.rs
 +++ b/apps/pdfcraft-cli/src/main.rs
 @@ -94,7 +94,7 @@ aloa-pdf-cli run    --script steps.json [--root DIR] [--report]

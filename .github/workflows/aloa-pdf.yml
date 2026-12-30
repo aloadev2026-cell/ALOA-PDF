@@ -109,6 +109,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Une seule issue par version : le contrôle quotidien n'en rouvre pas une chaque jour.
+          deja=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --limit 200 --json title --jq "[.[] | select(.title == \"Mise à jour PdfCraft $TAG à reprendre\")] | length")
+          if [ "$deja" != "0" ]; then echo "Issue déjà ouverte pour $TAG."; exit 0; fi
           gh issue create -R "$GITHUB_REPOSITORY" \
             --title "Mise à jour PdfCraft $TAG à reprendre" \
             --body "Les patchs ALOA ne s'appliquent pas automatiquement sur PdfCraft $TAG (voir $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). Rien n'a été publié : les clients restent sur leur version. Il faut adapter les patchs (outils/regenerer-patchs.sh), puis relancer le workflow."
@@ -131,6 +134,10 @@ jobs:
           cd src
           rustup show active-toolchain || rustup toolchain install stable --profile minimal
           rustc --version
+          # À chaque version de PdfCraft, la version des crates ALOA (aloa-licence) change dans Cargo.lock.
+          # cargo la remet d'aplomb ici sans toucher aux autres versions ; la compilation reste en --locked.
+          cargo update --workspace
+          git --no-pager diff --stat -- Cargo.lock
 
       - name: Cache de compilation
         uses: Swatinem/rust-cache@v2
