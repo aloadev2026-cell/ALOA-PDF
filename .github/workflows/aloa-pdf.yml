@@ -6,6 +6,9 @@
 # Si les patchs ALOA ne s'appliquent plus sur la nouvelle version, rien n'est publié : une issue
 # « Mise à jour PdfCraft … à reprendre » est ouverte.
 #
+# Si la compilation a réussi mais pas la publication : relancer avec « depuis_run » = numéro du run,
+# l'installeur gardé dans ce run est publié sans recompiler.
+#
 # Secrets du dépôt (Settings > Secrets and variables > Actions) :
 #   SUPABASE_URL          https://<projet>.supabase.co          } facultatifs : sans eux, la version est dans les
 #   SUPABASE_SECRET_KEY   clé secrète (sb_secret_…) du projet    } Releases mais doit être inscrite à la main
@@ -32,10 +35,15 @@ on:
         description: "Recompiler même si cette version existe déjà"
         type: boolean
         default: false
+      depuis_run:
+        description: "Numéro d'un run déjà compilé : publie son installeur sans recompiler"
+        required: false
+        default: ""
 
 permissions:
   contents: write
   issues: write
+  actions: read
 
 concurrency:
   group: aloa-pdf
@@ -73,7 +81,7 @@ jobs:
 
   compiler:
     needs: verifier
-    if: needs.verifier.outputs.a_faire == 'true'
+    if: ${{ needs.verifier.outputs.a_faire == 'true' && !inputs.depuis_run }}
     runs-on: windows-latest
     timeout-minutes: 240
     env:
@@ -144,6 +152,7 @@ jobs:
         with:
           workspaces: src
           shared-key: aloa-pdf-windows
+          cache-on-failure: true
 
       - name: Compiler
         shell: bash
@@ -218,14 +227,39 @@ jobs:
           path: ${{ env.SORTIE }}
           retention-days: 30
 
+  publier:
+    # Après une compilation réussie, ou seul (depuis_run) pour publier l'installeur d'un run précédent.
+    needs: [verifier, compiler]
+    if: ${{ always() && needs.verifier.outputs.a_faire == 'true' && (needs.compiler.result == 'success' || inputs.depuis_run) }}
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.verifier.outputs.tag }}
+      ALOA_VERSION: ${{ needs.verifier.outputs.version }}
+    steps:
+      - name: Récupérer l'installeur de ce run
+        if: ${{ !inputs.depuis_run }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ALOA-PDF-${{ env.ALOA_VERSION }}
+
+      - name: Récupérer l'installeur d'un run précédent
+        if: ${{ inputs.depuis_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.depuis_run }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::numéro de run invalide : $RUN"; exit 1; }
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n "ALOA-PDF-$ALOA_VERSION" -D telecharge
+          mv "$(find telecharge -name "ALOA-PDF-$ALOA_VERSION.exe" | head -1)" .
+
       - name: Publier dans les Releases du dépôt
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           fichier="ALOA-PDF-$ALOA_VERSION.exe"
-          cp "$(cygpath -u "$SORTIE")" "$fichier"
+          ls -l "$fichier"
           sha=$(sha256sum "$fichier" | cut -d' ' -f1)
           gh release delete "aloa-v$ALOA_VERSION" -R "$GITHUB_REPOSITORY" --cleanup-tag -y 2>/dev/null || true
           gh release create "aloa-v$ALOA_VERSION" "$fichier" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
@@ -234,9 +268,9 @@ jobs:
           echo "URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/aloa-v$ALOA_VERSION/$fichier" >> "$GITHUB_ENV"
           echo "SHA=$sha" >> "$GITHUB_ENV"
           echo "TAILLE=$(stat -c %s "$fichier")" >> "$GITHUB_ENV"
+          echo "Installeur : $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/aloa-v$ALOA_VERSION/$fichier" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Inscrire en brouillon sur le serveur de licences
-        shell: bash
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           CLE: ${{ secrets.SUPABASE_SECRET_KEY }}
